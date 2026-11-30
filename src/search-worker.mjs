@@ -75,6 +75,7 @@ async function filteredResults(data,exceptField){
   const loaded=await Promise.all(active.map(async([key,filter])=>({filter,values:await getColumn(key)})));
   return (await baseResults(query,language)).filter(row=>allowed(row,filters)&&loaded.every(({filter,values})=>matchesMetadata(values[row.doc]||'',filter)));
 }
+const wordCount=value=>{const n=Number(String(value??'').replace(/,/g,''));return Number.isFinite(n)?n:0;};
 self.onmessage=async({data})=>{
   const {type,requestId}=data;
   try{
@@ -92,7 +93,9 @@ self.onmessage=async({data})=>{
     }
     const {sort='citations',page=1}=data;
     const rows=await filteredResults(data);
-    rows.sort((a,b)=>sort==='citations'?((b.citationCount??0)-(a.citationCount??0)||a.id.localeCompare(b.id)):sort==='volume'?(Number(a.volume||99999)-Number(b.volume||99999)||a.id.localeCompare(b.id)):sort==='date'?(a.date?b.date?a.date.localeCompare(b.date,undefined,{numeric:true}):-1:b.date?1:a.id.localeCompare(b.id)):a.id.localeCompare(b.id));
+    // Word count is a metadata column, loaded only when it is the chosen order: longest first, items without a count last.
+    const words=sort==='words'?(await getColumn('word-count')).map(wordCount):null;
+    rows.sort((a,b)=>words?(words[b.doc]-words[a.doc]||a.id.localeCompare(b.id)):sort==='citations'?((b.citationCount??0)-(a.citationCount??0)||a.id.localeCompare(b.id)):sort==='volume'?(Number(a.volume||99999)-Number(b.volume||99999)||a.id.localeCompare(b.id)):sort==='date'?(a.date?b.date?a.date.localeCompare(b.date,undefined,{numeric:true}):-1:b.date?1:a.id.localeCompare(b.id)):a.id.localeCompare(b.id));
     const total=rows.length,lastPage=Math.max(1,Math.ceil(total/20)),current=Math.max(1,Math.min(page,lastPage));
     self.postMessage({type,requestId,total,page:current,pages:lastPage,rows:rows.slice((current-1)*20,current*20)});
   }catch(error){self.postMessage({type:'error',operation:type,field:data.field,requestId,message:error.message});}
