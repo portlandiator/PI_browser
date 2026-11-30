@@ -10,7 +10,8 @@ test('worker filters before counting, pagination and facets without fetching sou
   records.push({id:'AB10052',en:parseText('love','en'),original:parseText('God','original')});
   records.push({id:'AB10053',en:parseText('','en'),original:parseText('كِتاب الله حق','original')});
   const catalog=records.map(({en,original,...row})=>({...row,hasEnglish:!!en.paragraphs.length,hasOriginal:!!original.paragraphs.length}));
-  const files=new Map([['catalog.json.gz',catalog],['metadata-schema.json',[{key:'author',name:'Author'}]],['facets/author.json.gz',catalog.map(r=>r.author||'')]]);
+  const files=new Map([['catalog.json.gz',catalog],['metadata-schema.json',[{key:'author',name:'Author'},{key:'word-count',name:'Word count'}]],['facets/author.json.gz',catalog.map(r=>r.author||'')],
+    ['facets/word-count.json.gz',catalog.map((r,i)=>i===3?'':i===5?'1,200':i===7||i===9?'900':String(i))]]);
   const units={};
   for(const language of ['en','original']){
     const index=new Map();
@@ -46,6 +47,10 @@ test('worker filters before counting, pagination and facets without fetching sou
   assert.ok(first.rows.every(row=>row.author==='Matching'));
   const second=await request({type:'search',query:'"love of God" peace',page:2,sort:'id'});
   assert.equal(second.rows.length,6);
+  assert.ok(!requests.includes('facets/word-count.json.gz'),'the word counts load only when sorting by them');
+  const longest=await request({type:'search',query:'"love of God" peace',sort:'words'});
+  assert.deepEqual(longest.rows.slice(0,4).map(row=>row.id),['AB10005','AB10007','AB10009','AB10051'],'longest first, ID breaking ties');
+  assert.equal((await request({type:'search',query:'"love of God" peace',sort:'words',page:2})).rows.at(-1).id,'AB10003','an item without a count comes last');
   const facet=await request({type:'facet',query:'"love of God" peace',field:'author'});
   assert.ok(JSON.stringify(facet).includes('Matching'));assert.ok(!JSON.stringify(facet).includes('Split'));
   assert.equal((await request({type:'search',query:'love God'})).total,52,'cross-language row must not match');
