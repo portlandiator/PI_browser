@@ -65157,11 +65157,11 @@
       "status": "confirmed",
       "candidate": {
         "source": "BB00229",
-        "version": "81048c3d1f3c9f505e18190a85a3ee263329701e58807f9f10d7bd0bd82bd038",
+        "version": "596c931623823d257a4a234cd7ad2cfa840b840e3a1bb26708a6d2a9cacb9763",
         "ranges": [
           {
             "paragraph": 11,
-            "paragraphId": "BB00229@81048c3d1f3c9f505e18190a85a3ee263329701e58807f9f10d7bd0bd82bd038:en:11",
+            "paragraphId": "BB00229@596c931623823d257a4a234cd7ad2cfa840b840e3a1bb26708a6d2a9cacb9763:en:11",
             "start": 0,
             "end": 396,
             "text": "And send thou likewise this Book unto the King of that region with golden ink that thou mayest be numbered among the helpers of that which is written. And whoso denieth Our verses and departeth not from his house as an emigrant unto the Land of Remembrance - We shall reveal his decree in the Book even as was revealed concerning Abu Lahab in the Qur'an. Fear ye God, O concourse of men, and have"
@@ -77147,11 +77147,11 @@
       "status": "confirmed",
       "candidate": {
         "source": "BB00229",
-        "version": "81048c3d1f3c9f505e18190a85a3ee263329701e58807f9f10d7bd0bd82bd038",
+        "version": "596c931623823d257a4a234cd7ad2cfa840b840e3a1bb26708a6d2a9cacb9763",
         "ranges": [
           {
             "paragraph": 11,
-            "paragraphId": "BB00229@81048c3d1f3c9f505e18190a85a3ee263329701e58807f9f10d7bd0bd82bd038:en:11",
+            "paragraphId": "BB00229@596c931623823d257a4a234cd7ad2cfa840b840e3a1bb26708a6d2a9cacb9763:en:11",
             "start": 0,
             "end": 504,
             "text": "And send thou likewise this Book unto the King of that region with golden ink that thou mayest be numbered among the helpers of that which is written. And whoso denieth Our verses and departeth not from his house as an emigrant unto the Land of Remembrance - We shall reveal his decree in the Book even as was revealed concerning Abu Lahab in the Qur'an. Fear ye God, O concourse of men, and have mercy upon yourselves, and disgrace not your subjects through what hath been sent down unto you after God's"
@@ -166370,19 +166370,24 @@
       "status": "confirmed",
       "candidate": {
         "source": "ABU1372",
-        "version": "7f1d929174bb0d3988efb7a668e038c91379a7a9071f5ac48d3ccb9e33ef465f",
+        "version": "8b46af5f06d5076dc29c1d1d6953843d6905994ead2ee636089dc19b22bc1238",
         "ranges": [
           {
             "paragraph": 2,
-            "paragraphId": "ABU1372@7f1d929174bb0d3988efb7a668e038c91379a7a9071f5ac48d3ccb9e33ef465f:en:2",
-            "start": 68,
-            "end": 414,
-            "text": "that are in conformity with reality as well as with the utmost wisdom. For instance, I say that the foundation of all divine religions is the same and that the Prophets are the dawning places of truth. No one can take exception or say that the principles of the Prophets and the truth of their teachings are different. Then I state that the basic"
+            "paragraphId": "ABU1372@8b46af5f06d5076dc29c1d1d6953843d6905994ead2ee636089dc19b22bc1238:en:2",
+            "start": 0,
+            "end": 1432,
+            "text": "My discourses in various gatherings have been founded on principles that are in conformity with reality as well as with the utmost wisdom. For instance, I say that the foundation of all divine religions is the same and that the Prophets are the dawning places of truth. No one can take exception or say that the principles of the Prophets and the truth of their teachings are different. Then I state that the basic teachings of Baha'u'llah are universal peace; the oneness of humanity; prohibition of execration and calumny; association with the followers of all religions in harmony; unity of nations, of races and of governments; and such like. I ask, did any of these principles exist in former books and religions? At the end of the talk I say that the laws of the divine religions are of two kinds: the first deals with spiritual verities which are one and the same in all religions; the other with laws which change according to the exigency of the time. For example, it is written in the Torah that if one breaks the teeth of another, his teeth must also be broken; and if one blinds the eyes of another, his eyes must also be blinded. For the sake of one dollar the thief's hand was to be cut off. Now, can such laws be permitted and enforced in this age! Surely, no one can say it is permissible. In this way, all answers to important questions have been elucidated perfectly and none can deny them or protest against them."
           }
         ],
         "method": "approximate",
         "score": 1,
-        "evidence": "Distinct excerpt-word coverage within one paragraph; proposed range needs editorial correction"
+        "evidence": "Distinct excerpt-word coverage within one paragraph; proposed range needs editorial correction",
+        "correction": {
+          "fromVersion": "7f1d929174bb0d3988efb7a668e038c91379a7a9071f5ac48d3ccb9e33ef465f",
+          "scope": "complete-corrected-paragraphs",
+          "approval": "Catalog correction approved for propagation to existing quotations."
+        }
       },
       "evidence": "Owner accepted the highest-scoring candidate in the reviewed Inventory CSV. Score is lexical similarity, not a calibrated probability; equal-score ties retain CSV order."
     },
@@ -182199,19 +182204,24 @@
       "status": "confirmed",
       "candidate": {
         "source": "BB00229",
-        "version": "81048c3d1f3c9f505e18190a85a3ee263329701e58807f9f10d7bd0bd82bd038",
+        "version": "596c931623823d257a4a234cd7ad2cfa840b840e3a1bb26708a6d2a9cacb9763",
         "ranges": [
           {
             "paragraph": 7,
-            "paragraphId": "BB00229@81048c3d1f3c9f505e18190a85a3ee263329701e58807f9f10d7bd0bd82bd038:en:7",
-            "start": 602,
-            "end": 1025,
-            "text": "He is God's Path in the heavens and on earth, and naught escapeth His knowledge. He is the Successor of the Apostle of God in a perspicuous Book. And verily today the inheritor of sovereignty is one from his lineage, a manifest and righteous Leader. He it is in whose hands is the dominion of all things, and in His power nothing can frustrate Him, and all creation, according to the decree of the Book, are submissive unto"
+            "paragraphId": "BB00229@596c931623823d257a4a234cd7ad2cfa840b840e3a1bb26708a6d2a9cacb9763:en:7",
+            "start": 0,
+            "end": 1034,
+            "text": "O concourse of the people of Istanbul! Fear ye God, your Lord, the Most Merciful, regarding this decree, for verily it is truth like unto that which ye firmly believe in God's Covenant. Those have indeed disbelieved who followed after [...] the decree of the false one and the companions of the Fire, and these are they who in God's Book are the unbelievers, and these are they who are the leaders of the Fire, and in God's religion they prostrate not, and these are they who are the companions of the Fire, in God's Book dwelling forever therein. God hath testified for His servant Ali in the Qur'an that He is God's Path in the heavens and on earth, and naught escapeth His knowledge. He is the Successor of the Apostle of God in a perspicuous Book. And verily today the inheritor of sovereignty is one from his lineage, a manifest and righteous Leader. He it is in whose hands is the dominion of all things, and in His power nothing can frustrate Him, and all creation, according to the decree of the Book, are submissive unto Him."
           }
         ],
         "method": "approximate",
         "score": 0.9667,
-        "evidence": "Distinct excerpt-word coverage within one paragraph; proposed range needs editorial correction"
+        "evidence": "Distinct excerpt-word coverage within one paragraph; proposed range needs editorial correction",
+        "correction": {
+          "fromVersion": "81048c3d1f3c9f505e18190a85a3ee263329701e58807f9f10d7bd0bd82bd038",
+          "scope": "complete-corrected-paragraphs",
+          "approval": "Catalog correction approved for propagation to existing quotations."
+        }
       },
       "evidence": "Owner accepted the highest-scoring candidate in the reviewed Inventory CSV. Score is lexical similarity, not a calibrated probability; equal-score ties retain CSV order."
     },
@@ -225853,19 +225863,24 @@
       "status": "confirmed",
       "candidate": {
         "source": "BB00229",
-        "version": "81048c3d1f3c9f505e18190a85a3ee263329701e58807f9f10d7bd0bd82bd038",
+        "version": "596c931623823d257a4a234cd7ad2cfa840b840e3a1bb26708a6d2a9cacb9763",
         "ranges": [
           {
             "paragraph": 7,
-            "paragraphId": "BB00229@81048c3d1f3c9f505e18190a85a3ee263329701e58807f9f10d7bd0bd82bd038:en:7",
+            "paragraphId": "BB00229@596c931623823d257a4a234cd7ad2cfa840b840e3a1bb26708a6d2a9cacb9763:en:7",
             "start": 0,
-            "end": 333,
-            "text": "O concourse of the people of Rome! Fear ye God, your Lord, the Most Merciful, regarding this decree, for verily it is truth like unto that which ye firmly believe in God's Covenant. Those have indeed disbelieved who followed after [...] the decree of the false one and the companions of the Fire, and these are they who in God's Book"
+            "end": 1034,
+            "text": "O concourse of the people of Istanbul! Fear ye God, your Lord, the Most Merciful, regarding this decree, for verily it is truth like unto that which ye firmly believe in God's Covenant. Those have indeed disbelieved who followed after [...] the decree of the false one and the companions of the Fire, and these are they who in God's Book are the unbelievers, and these are they who are the leaders of the Fire, and in God's religion they prostrate not, and these are they who are the companions of the Fire, in God's Book dwelling forever therein. God hath testified for His servant Ali in the Qur'an that He is God's Path in the heavens and on earth, and naught escapeth His knowledge. He is the Successor of the Apostle of God in a perspicuous Book. And verily today the inheritor of sovereignty is one from his lineage, a manifest and righteous Leader. He it is in whose hands is the dominion of all things, and in His power nothing can frustrate Him, and all creation, according to the decree of the Book, are submissive unto Him."
           }
         ],
         "method": "approximate",
         "score": 0.6939,
-        "evidence": "Distinct excerpt-word coverage within one paragraph; proposed range needs editorial correction"
+        "evidence": "Distinct excerpt-word coverage within one paragraph; proposed range needs editorial correction",
+        "correction": {
+          "fromVersion": "81048c3d1f3c9f505e18190a85a3ee263329701e58807f9f10d7bd0bd82bd038",
+          "scope": "complete-corrected-paragraphs",
+          "approval": "Catalog correction approved for propagation to existing quotations."
+        }
       },
       "evidence": "Owner accepted the highest-scoring candidate in the reviewed Inventory CSV. Score is lexical similarity, not a calibrated probability; equal-score ties retain CSV order."
     },
@@ -243384,19 +243399,24 @@
       "status": "confirmed",
       "candidate": {
         "source": "ABU1372",
-        "version": "7f1d929174bb0d3988efb7a668e038c91379a7a9071f5ac48d3ccb9e33ef465f",
+        "version": "8b46af5f06d5076dc29c1d1d6953843d6905994ead2ee636089dc19b22bc1238",
         "ranges": [
           {
             "paragraph": 2,
-            "paragraphId": "ABU1372@7f1d929174bb0d3988efb7a668e038c91379a7a9071f5ac48d3ccb9e33ef465f:en:2",
-            "start": 68,
-            "end": 414,
-            "text": "that are in conformity with reality as well as with the utmost wisdom. For instance, I say that the foundation of all divine religions is the same and that the Prophets are the dawning places of truth. No one can take exception or say that the principles of the Prophets and the truth of their teachings are different. Then I state that the basic"
+            "paragraphId": "ABU1372@8b46af5f06d5076dc29c1d1d6953843d6905994ead2ee636089dc19b22bc1238:en:2",
+            "start": 0,
+            "end": 1432,
+            "text": "My discourses in various gatherings have been founded on principles that are in conformity with reality as well as with the utmost wisdom. For instance, I say that the foundation of all divine religions is the same and that the Prophets are the dawning places of truth. No one can take exception or say that the principles of the Prophets and the truth of their teachings are different. Then I state that the basic teachings of Baha'u'llah are universal peace; the oneness of humanity; prohibition of execration and calumny; association with the followers of all religions in harmony; unity of nations, of races and of governments; and such like. I ask, did any of these principles exist in former books and religions? At the end of the talk I say that the laws of the divine religions are of two kinds: the first deals with spiritual verities which are one and the same in all religions; the other with laws which change according to the exigency of the time. For example, it is written in the Torah that if one breaks the teeth of another, his teeth must also be broken; and if one blinds the eyes of another, his eyes must also be blinded. For the sake of one dollar the thief's hand was to be cut off. Now, can such laws be permitted and enforced in this age! Surely, no one can say it is permissible. In this way, all answers to important questions have been elucidated perfectly and none can deny them or protest against them."
           }
         ],
         "method": "approximate",
         "score": 1,
-        "evidence": "Distinct excerpt-word coverage within one paragraph; proposed range needs editorial correction"
+        "evidence": "Distinct excerpt-word coverage within one paragraph; proposed range needs editorial correction",
+        "correction": {
+          "fromVersion": "7f1d929174bb0d3988efb7a668e038c91379a7a9071f5ac48d3ccb9e33ef465f",
+          "scope": "complete-corrected-paragraphs",
+          "approval": "Catalog correction approved for propagation to existing quotations."
+        }
       },
       "evidence": "Owner accepted the highest-scoring candidate in the reviewed Inventory CSV. Score is lexical similarity, not a calibrated probability; equal-score ties retain CSV order."
     },
@@ -289875,11 +289895,11 @@
       "status": "confirmed",
       "candidate": {
         "source": "BB00229",
-        "version": "81048c3d1f3c9f505e18190a85a3ee263329701e58807f9f10d7bd0bd82bd038",
+        "version": "596c931623823d257a4a234cd7ad2cfa840b840e3a1bb26708a6d2a9cacb9763",
         "ranges": [
           {
             "paragraph": 13,
-            "paragraphId": "BB00229@81048c3d1f3c9f505e18190a85a3ee263329701e58807f9f10d7bd0bd82bd038:en:13",
+            "paragraphId": "BB00229@596c931623823d257a4a234cd7ad2cfa840b840e3a1bb26708a6d2a9cacb9763:en:13",
             "start": 0,
             "end": 328,
             "text": "Know thou God's decree that if thou send him forth after this Book, We shall write the decree of thy death by thine own hand, and We shall assuredly accomplish what We will. Follow thou God's decree, O thou exalted one, and follow not thy desires lest they lead thee astray from the path. And God's decree in any matter is but a"
@@ -317882,11 +317902,11 @@
       "status": "confirmed",
       "candidate": {
         "source": "BB00229",
-        "version": "81048c3d1f3c9f505e18190a85a3ee263329701e58807f9f10d7bd0bd82bd038",
+        "version": "596c931623823d257a4a234cd7ad2cfa840b840e3a1bb26708a6d2a9cacb9763",
         "ranges": [
           {
             "paragraph": 6,
-            "paragraphId": "BB00229@81048c3d1f3c9f505e18190a85a3ee263329701e58807f9f10d7bd0bd82bd038:en:6",
+            "paragraphId": "BB00229@596c931623823d257a4a234cd7ad2cfa840b840e3a1bb26708a6d2a9cacb9763:en:6",
             "start": 0,
             "end": 353,
             "text": "Should all humanity gather together to produce the like of this Book which We have now sent down unto thee, they would never be able, nor would they have the power, even if the jinn were to aid them to the utmost, and God is All-Informed, All-Knowing. We have indeed aforetime sent down a Book containing clear verses from Our presence unto a people who"
@@ -327030,11 +327050,11 @@
       "status": "confirmed",
       "candidate": {
         "source": "BH01972",
-        "version": "0cd948f3f311c81a0854a08b4a00c7e23fd0daac5ae88542519dd8053068ee85",
+        "version": "274b1fb926a35752a6daea1e016302c0caf9fbcdb04693f4700437ac58546c3a",
         "ranges": [
           {
             "paragraph": 6,
-            "paragraphId": "BH01972@0cd948f3f311c81a0854a08b4a00c7e23fd0daac5ae88542519dd8053068ee85:en:6",
+            "paragraphId": "BH01972@274b1fb926a35752a6daea1e016302c0caf9fbcdb04693f4700437ac58546c3a:en:6",
             "start": 314,
             "end": 628,
             "text": "being associated with His creation or known through aught else. If relationship were removed from existence, it would be sheer nothingness - how then could manifestation be attributed to it? All exists through Him and subsists by Him, while He is sanctified and exalted above all. There is no God but Him, the Self"
@@ -346872,26 +346892,31 @@
       "status": "confirmed",
       "candidate": {
         "source": "ABU1372",
-        "version": "7f1d929174bb0d3988efb7a668e038c91379a7a9071f5ac48d3ccb9e33ef465f",
+        "version": "8b46af5f06d5076dc29c1d1d6953843d6905994ead2ee636089dc19b22bc1238",
         "ranges": [
           {
             "paragraph": 1,
-            "paragraphId": "ABU1372@7f1d929174bb0d3988efb7a668e038c91379a7a9071f5ac48d3ccb9e33ef465f:en:1",
+            "paragraphId": "ABU1372@8b46af5f06d5076dc29c1d1d6953843d6905994ead2ee636089dc19b22bc1238:en:1",
             "start": 0,
             "end": 83,
             "text": "The holding of last night's meeting was done with wisdom and it produced great love"
           },
           {
             "paragraph": 2,
-            "paragraphId": "ABU1372@7f1d929174bb0d3988efb7a668e038c91379a7a9071f5ac48d3ccb9e33ef465f:en:2",
+            "paragraphId": "ABU1372@8b46af5f06d5076dc29c1d1d6953843d6905994ead2ee636089dc19b22bc1238:en:2",
             "start": 0,
-            "end": 137,
-            "text": "My discourses in various gatherings have been founded on principles that are in conformity with reality as well as with the utmost wisdom"
+            "end": 138,
+            "text": "My discourses in various gatherings have been founded on principles that are in conformity with reality as well as with the utmost wisdom."
           }
         ],
         "method": "approximate",
         "score": 1,
-        "evidence": "Ordered exact fragments separated by omission marks; gaps require review"
+        "evidence": "Ordered exact fragments separated by omission marks; gaps require review",
+        "correction": {
+          "fromVersion": "7f1d929174bb0d3988efb7a668e038c91379a7a9071f5ac48d3ccb9e33ef465f",
+          "scope": "supplied-quotation",
+          "approval": "Catalog correction approved for propagation to existing quotations."
+        }
       },
       "evidence": "Owner accepted the highest-scoring candidate in the reviewed Inventory CSV. Score is lexical similarity, not a calibrated probability; equal-score ties retain CSV order."
     },
@@ -365928,33 +365953,38 @@
       "status": "confirmed",
       "candidate": {
         "source": "BH01972",
-        "version": "0cd948f3f311c81a0854a08b4a00c7e23fd0daac5ae88542519dd8053068ee85",
+        "version": "274b1fb926a35752a6daea1e016302c0caf9fbcdb04693f4700437ac58546c3a",
         "ranges": [
           {
             "paragraph": 7,
-            "paragraphId": "BH01972@0cd948f3f311c81a0854a08b4a00c7e23fd0daac5ae88542519dd8053068ee85:en:7",
+            "paragraphId": "BH01972@274b1fb926a35752a6daea1e016302c0caf9fbcdb04693f4700437ac58546c3a:en:7",
             "start": 0,
-            "end": 510,
-            "text": "Thou didst make mention of the station of one's parents in the Abode of the Hereafter. One of the special bounties vouchsafed in this Revelation is this: that every soul who turneth in faith toward the Dawning-Place of the Cause---his parents, albeit they have not attained unto faith in this Manifestation---shall yet be encompassed by the rays of the Sun of Divine loving-kindness, and shall be taken into its shelter. This is of His grace unto His loved ones. Render thou thanks, and be thou of the thankful"
+            "end": 421,
+            "text": "Thou hast mentioned the station of parents in the next world. One of the special bounties of this Dispensation is that the sun of divine favour will shine upon the parents of any soul who hath recognized the Dayspring of the Cause of God, even though they themselves may not have attained to His recognition. This is one of His bounties bestowed upon His loved ones. Render thanks, then, and be of those who are grateful."
           },
           {
             "paragraph": 8,
-            "paragraphId": "BH01972@0cd948f3f311c81a0854a08b4a00c7e23fd0daac5ae88542519dd8053068ee85:en:8",
+            "paragraphId": "BH01972@274b1fb926a35752a6daea1e016302c0caf9fbcdb04693f4700437ac58546c3a:en:8",
             "start": 0,
-            "end": 357,
-            "text": "We counsel you, O loved ones of God, regarding the Most Great Trust among My servants and My creation. For through it the Cause of God is exalted among all else, and the sanctity of His Cause becomes manifest throughout the worlds. Be trustees among the servants - thus have We counseled them in the Tablets. Verily thy Lord is the All-Knowing, the All-Wise"
+            "end": 358,
+            "text": "We counsel you, O loved ones of God, regarding the Most Great Trust among My servants and My creation. For through it the Cause of God is exalted among all else, and the sanctity of His Cause becomes manifest throughout the worlds. Be trustees among the servants - thus have We counseled them in the Tablets. Verily thy Lord is the All-Knowing, the All-Wise."
           },
           {
             "paragraph": 9,
-            "paragraphId": "BH01972@0cd948f3f311c81a0854a08b4a00c7e23fd0daac5ae88542519dd8053068ee85:en:9",
+            "paragraphId": "BH01972@274b1fb926a35752a6daea1e016302c0caf9fbcdb04693f4700437ac58546c3a:en:9",
             "start": 0,
-            "end": 377,
-            "text": "Say: Place your trust in all matters in the Truth, the All-Forgiving. Verily He gives to whomsoever He wishes whatsoever He wishes, and withholds from whomsoever He wishes what He desires. He is indeed the Powerful, the Mighty. Let not the affairs of the world grieve you. That which has been ordained for you is incomparable to anything else in creation, were you of those who"
+            "end": 490,
+            "text": "Say: Place your trust in all matters in the Truth, the All-Forgiving. Verily He gives to whomsoever He wishes whatsoever He wishes, and withholds from whomsoever He wishes what He desires. He is indeed the Powerful, the Mighty. Let not the affairs of the world grieve you. That which has been ordained for you is incomparable to anything else in creation, were you of those who know. Be steadfast in the Cause in such wise that the winds of those who lead astray will not cause you to slip."
           }
         ],
         "method": "reference-assisted",
         "score": 0.6027,
-        "evidence": "Unconfirmed search lead; source and full paragraph coverage require review."
+        "evidence": "Unconfirmed search lead; source and full paragraph coverage require review.",
+        "correction": {
+          "fromVersion": "0cd948f3f311c81a0854a08b4a00c7e23fd0daac5ae88542519dd8053068ee85",
+          "scope": "complete-corrected-paragraphs",
+          "approval": "Catalog correction approved for propagation to existing quotations."
+        }
       },
       "evidence": "First listed candidate accepted according to owner instructions."
     },
