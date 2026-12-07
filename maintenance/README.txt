@@ -31,7 +31,19 @@ CATALOG TEXTS AND METADATA
 These two tools read and change the source folders in this project folder:
   original_texts - copy, translated_texts - copy, metadata - copy
 Those folders are not stored in Git. If they are missing, copy them here from
-your master copy first; both tools stop with an explanation if they are absent.
+your master copy first. Update-Collection.cmd stops with an explanation if
+they are absent, and so does Edit-Catalog-Item.cmd if only one or two are.
+
+On another computer, in a copy of the project made from GitHub, none of the
+three is there. Edit-Catalog-Item.cmd then opens the published catalog
+instead: the copy in data\collection, as recent as that folder's last update
+from GitHub, without the original texts that are withheld from publication.
+It unpacks nothing and creates no source folders. Edits are saved on that
+computer as usual, but Publish-Editorial-Decisions.cmd cannot publish them
+yet: it checks catalog edits against the source folders and writes them
+there, and says so when a folder has none. The launchers are for Windows; on
+a Mac or Linux the same editor starts with "node scripts/edit-item-server.mjs"
+in the project folder.
 
 Edit-Catalog-Item.cmd
   Correct one item's metadata, original text or English translation, or

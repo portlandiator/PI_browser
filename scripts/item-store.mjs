@@ -66,12 +66,17 @@ export function checkItemInput(input,fields,id){
   if(!input.metadata||typeof input.metadata!=='object'||Object.keys(input.metadata).length!==fields.length||fields.some(field=>typeof input.metadata[field]!=='string')||input.metadata.PIN!==id)throw Error('Keep the ID and metadata column names unchanged.');
   for(const language of ['original','english'])if(input[language]!==null&&typeof input[language]!=='string')throw Error('Text must be a string, or absent.');
 }
-// The editor changes the local source folders, which are not in Git. Explain
-// how to supply them rather than failing on the first lookup.
-export async function requireSourceFolders(root){
-  const missing=[];
-  for(const folder of sourceFolders)try{if(!(await fs.stat(path.join(root,folder))).isDirectory())missing.push(folder);}catch{missing.push(folder);}
-  if(missing.length)throw Error(`The source folders are missing from ${path.resolve(root)}: ${missing.join(', ')}. Copy them into this project folder (they are not stored in Git), then start the editor again.`);
+// The metadata CSV as the stores use it: its bytes and text, its records with
+// their positions, and every row by column name.
+export function describeMetadata(name,bytes){
+  const text=new TextDecoder('utf-8',{fatal:true,ignoreBOM:true}).decode(bytes),records=csvRecords(text);
+  const fields=records[0]?.values||[];
+  const rows=records.slice(1).map((record,i)=>{
+    if(record.values.length!==fields.length)throw Error(`Metadata CSV row ${i+2}: expected ${fields.length} columns, found ${record.values.length}.`);
+    return Object.fromEntries(fields.map((field,j)=>[field,record.values[j]]));
+  });
+  if(!rows.length||!fields.includes('PIN')||new Set(rows.map(row=>row.PIN)).size!==rows.length)throw Error('The metadata CSV has missing or duplicate IDs.');
+  return {name,bytes,text,records,rows,fields};
 }
 export class ItemStore{
   constructor(root){this.root=path.resolve(root);}
@@ -82,15 +87,18 @@ export class ItemStore{
     if(csvs.length!==1)throw Error('Keep exactly one CSV in metadata - copy.');
     const name=path.join('metadata - copy',csvs[0]),file=path.join(this.root,name);
     if((await fs.lstat(file)).isSymbolicLink())throw Error('Source files must not be symbolic links.');
-    const bytes=await fs.readFile(file);
-    const text=new TextDecoder('utf-8',{fatal:true,ignoreBOM:true}).decode(bytes),records=csvRecords(text);
-    const fields=records[0]?.values||[];
-    const rows=records.slice(1).map((record,i)=>{
-      if(record.values.length!==fields.length)throw Error(`Metadata CSV row ${i+2}: expected ${fields.length} columns, found ${record.values.length}.`);
-      return Object.fromEntries(fields.map((field,j)=>[field,record.values[j]]));
-    });
-    if(!rows.length||!fields.includes('PIN')||new Set(rows.map(row=>row.PIN)).size!==rows.length)throw Error('The metadata CSV has missing or duplicate IDs.');
-    return {name,bytes,text,records,rows,fields};
+    return describeMetadata(name,await fs.readFile(file));
+  }
+  // One text file's bytes, or null when the item has none. `listings` keeps
+  // what was read for the items of one batch.
+  async textBytes(name,listings){
+    // Exact, case-sensitive file names, also on Windows.
+    const folder=path.dirname(name);
+    if(!listings.has(folder))listings.set(folder,new Set(await fs.readdir(path.join(this.root,folder))));
+    if(!listings.get(folder).has(path.basename(name)))return null;
+    const file=path.join(this.root,name);
+    if((await fs.lstat(file)).isSymbolicLink())throw Error('Source files must not be symbolic links.');
+    return fs.readFile(file);
   }
   // `metadata` and `listings` (folder name → file names) may be shared by
   // several snapshots taken together.
@@ -98,15 +106,7 @@ export class ItemStore{
     if(!validId(id))throw Error('Enter an exact catalog ID, without a file extension.');
     const meta=metadata||await this.readMetadata();
     const names=[meta.name,...folders.map(folder=>path.join(folder,id+'.txt'))],bytes=[meta.bytes];
-    for(const name of names.slice(1)){
-      // Exact, case-sensitive file names, also on Windows.
-      const folder=path.dirname(name);
-      if(!listings.has(folder))listings.set(folder,new Set(await fs.readdir(path.join(this.root,folder))));
-      if(!listings.get(folder).has(path.basename(name))){bytes.push(null);continue;}
-      const file=path.join(this.root,name);
-      if((await fs.lstat(file)).isSymbolicLink())throw Error('Source files must not be symbolic links.');
-      bytes.push(await fs.readFile(file));
-    }
+    for(const name of names.slice(1))bytes.push(await this.textBytes(name,listings));
     const row=meta.rows.find(row=>row.PIN===id);
     if(!row&&!bytes[1]&&!bytes[2])throw Error('No source item has that exact ID. IDs are case-sensitive.');
     const fields=meta.fields;
@@ -116,11 +116,14 @@ export class ItemStore{
     // Earlier versions read metadata with surrounding spaces trimmed, so a
     // pending edit saved then names this content as its base.
     const trimmed=itemState({...item,metadata:Object.fromEntries(Object.entries(item.metadata).map(([field,value])=>[field,value.trim()]))});
-    return {...item,state:itemState(item),trimmedState:trimmed,revision,names,bytes,rows:meta.rows,listed:Boolean(row)};
+    return {...item,state:itemState(item),trimmedState:trimmed,revision,names,bytes,rows:meta.rows,listed:Boolean(row),withheld:Boolean(meta.withheld?.has(id))};
   }
+  // `base` and `withheld` are set only by the published catalog
+  // (published-catalog.mjs): the item is read from it, and `withheld` says
+  // that its original is not published, so there is none to show.
   async load(id){
-    const {id:itemId,state,fields,metadata,original,english}=await this.snapshot(id);
-    return {id:itemId,state,fields,metadata,original,english};
+    const {id:itemId,state,fields,metadata,original,english,withheld}=await this.snapshot(id);
+    return {id:itemId,state,fields,metadata,original,english,...this.published&&{base:'published',withheld}};
   }
   // Write the item as given. `input.state` is the content it was based on: the
   // save stops when the source files hold something else now.

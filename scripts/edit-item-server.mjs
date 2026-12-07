@@ -3,7 +3,8 @@ import fs from 'node:fs/promises';
 import path from 'node:path';
 import {fileURLToPath} from 'node:url';
 import {randomBytes,timingSafeEqual} from 'node:crypto';
-import {requireSourceFolders,validId} from './item-store.mjs';
+import {validId} from './item-store.mjs';
+import {catalogSource,PublishedItemStore,archiveFolder} from './published-catalog.mjs';
 import {CatalogEdits,previewDeletion} from './catalog-edits.mjs';
 import {githubTarget} from './github-target.mjs';
 import {tool,openInBrowser} from './publish-tools.mjs';
@@ -11,11 +12,12 @@ import {tool,openInBrowser} from './publish-tools.mjs';
 const directory=path.dirname(fileURLToPath(import.meta.url));
 // A private local page for one item at a time. Saving records the change in
 // the pending file; Publish-Editorial-Decisions.cmd publishes everything
-// pending as one pull request.
+// pending as one pull request. In a folder without the source folders (anyone's
+// copy of the repository) the items are those of the published catalog.
 export async function startEditor({root=path.resolve(directory,'..'),port=0,open=true,pendingPath}={}){
   root=path.resolve(root);
-  await requireSourceFolders(root);
-  const edits=new CatalogEdits(root,{file:pendingPath}),token=randomBytes(32).toString('hex');let busy=false;
+  const published=await catalogSource(root)==='published';
+  const edits=new CatalogEdits(root,{file:pendingPath,...published&&{store:new PublishedItemStore(root)}}),token=randomBytes(32).toString('hex');let busy=false;
   // The live-site link follows this checkout's GitHub origin. Asking GitHub
   // can be slow, so the lookup runs while the browser opens; the page waits
   // for it (github-target.mjs gives up on a stalled command).
@@ -57,11 +59,12 @@ export async function startEditor({root=path.resolve(directory,'..'),port=0,open
   });
   await new Promise((resolve,reject)=>{server.once('error',reject);server.listen(port,'127.0.0.1',resolve);});
   const url=`http://127.0.0.1:${server.address().port}/#token=${token}`;
-  console.log('Catalog item editor: '+url);console.log('Keep this window open while editing. Source folder: '+root);
+  console.log('Catalog item editor: '+url);
+  console.log('Keep this window open while editing. '+(published?`This folder has no source folders, so the editor shows the published catalog: ${path.join(root,archiveFolder)}`:'Source folder: '+root));
   if(open){
     console.log('Opening the editor in your browser. If no browser page appears, copy the link above into the address bar of your browser.');
     openInBrowser(url).then(opened=>{if(!opened)console.log('The browser could not be started from here. Copy the link above into your browser.');});
   }
-  return {server,url,token};
+  return {server,url,token,published};
 }
 if(process.argv[1]&&path.resolve(process.argv[1])===fileURLToPath(import.meta.url))startEditor({root:process.argv[2]||path.resolve(directory,'..'),open:!process.env.PI_EDITOR_NO_OPEN}).catch(error=>{console.error(error.message);process.exitCode=1;});
