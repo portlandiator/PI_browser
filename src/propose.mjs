@@ -191,7 +191,9 @@ function start(){
     }
   }
   // Sending is the visitor's own step on GitHub or in a mail program; the page
-  // only notes that a proposal went, so that it can keep to three a day.
+  // only notes that a proposal was handed over (to GitHub, to the mail program
+  // or to the clipboard), so that it can keep to three a day. The same proposal
+  // handed over twice counts once.
   function send(way,event){
     if(!ready||!allowance()){event.preventDefault();return;}
     const link=ready[way];
@@ -208,7 +210,13 @@ function start(){
   $('undo').addEventListener('click',()=>{if(current&&confirm('Undo every change on this page?')){fill();status('The item is as published again.');}});
   $('github').addEventListener('click',event=>send('github',event));
   $('mail').addEventListener('click',event=>send('mail',event));
-  $('copy').addEventListener('click',async()=>{if(!ready||!allowance())return;status(await copy(ready.text)?'The proposal has been copied. Paste it into an e-mail to the address shown.':'The proposal could not be copied automatically. Copy it from “The proposal as it is sent” below.');});
+  // A copied proposal is on its way by e-mail as much as one handed to the mail program, so it counts too.
+  $('copy').addEventListener('click',async()=>{
+    if(!ready||!allowance())return;
+    const {key,text}=ready,done=await copy(text);
+    if(done){note(key);allowance();}
+    status(done?'The proposal has been copied. Paste it into an e-mail to the address shown.':'The proposal could not be copied automatically. Copy it from “The proposal as it is sent” below.',!done);
+  });
   addEventListener('beforeunload',event=>{if(current&&changed()){event.preventDefault();event.returnValue='';}});
   buttons();
   const asked=new URLSearchParams(location.search).get('id');

@@ -1,19 +1,19 @@
 {
   "format": 1,
-  "snapshotVersion": "5aaca93f4cb4622dd07d1da41e63ed245bc7ce7abc555e237e9c187b9906295b",
+  "snapshotVersion": "84edb26bbe155e5ab5f07af0a34d9c33142c915e6929a4fe7955001833d83dd2",
   "snapshotDate": null,
   "coordinateSystem": "UTF-16 offsets in unmodified rendered English paragraph plain text; source archive retains original bytes and markup",
   "subjects": 659,
   "processedSubjects": 659,
-  "selections": 125213,
+  "selections": 125944,
   "notices": 0,
   "counts": {
-    "exact": 87964,
-    "normalized": 16240,
-    "approximate": 720,
+    "exact": 87819,
+    "normalized": 16199,
+    "approximate": 726,
     "ambiguous": 2,
-    "unmatched": 1815,
-    "confirmed": 18464,
+    "unmatched": 1814,
+    "confirmed": 19376,
     "rejected": 8
   },
   "encodingFallbacks": [
@@ -311,8 +311,8 @@
     "BH11518.txt",
     "BH11759.txt"
   ],
-  "duplicateRanges": 4350,
-  "overlappingRanges": 22527,
+  "duplicateRanges": 4453,
+  "overlappingRanges": 23279,
   "missingCategories": [],
   "unusedMatchEdits": [
     "70a2c3693b414d5eb5a6a8af",
@@ -7086,7 +7086,8 @@
     "blocks": {
       "subjects_inv_length_ordered": 123150,
       "Evernote_scrape": 8553,
-      "editorial": 231
+      "editorial": 964,
+      "additions": 1
     },
     "filenameAliases": [
       {
@@ -17848,11 +17849,15 @@
       "6c50659e35ca268db5f17685",
       "76c90a3db53be80e53c2c2e3",
       "86794d93a46c0919bc76fa36",
-      "8855e9458b2cef094657cc6e"
+      "8855e9458b2cef094657cc6e",
+      "14e1350271cb54f457ce020e",
+      "7442970d55a449d07cfe25a8",
+      "afc6a5ab37a73cb8a1ef6592"
     ],
+    "additions": 1,
     "reviewCounts": {
-      "subjects_inv_length_ordered": 232,
-      "Evernote_scrape": 2313
+      "subjects_inv_length_ordered": 238,
+      "Evernote_scrape": 2312
     }
   },
   "selectionSource": "Local Inventory and Evernote extract files; no website quotations",
@@ -17862,12 +17867,12 @@
       "reason": "The supplied category endpoint repeatedly timed out and the category ID was absent from the current Loom outline. The user requested retaining the subject with an unavailable notice on 2026-09-17."
     }
   },
-  "publicSelections": 125148,
-  "passages": 119038,
+  "publicSelections": 125879,
+  "passages": 119667,
   "relationships": {
     "imported": 12,
-    "suggested": 1833,
-    "reviewed": 3325
+    "suggested": 1973,
+    "reviewed": 3328
   },
   "emptySubjects": []
 }

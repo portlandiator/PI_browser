@@ -275,6 +275,11 @@ test('three proposals a day',()=>{
   assert.equal(nextAllowed([hours(23),hours(5),hours(1)],now),now+3600000);
   assert.equal(nextAllowed([hours(23),hours(20),hours(5),hours(1)],now),now+4*3600000);
   assert.equal(nextAllowed(null,now),now);
+  // Each of the page's three ways of handing a proposal over notes it: GitHub, the mail program and a copy that succeeded.
+  const page=source('src/propose.mjs');
+  assert.match(page,/function send\(way,event\)\{\n    if\(!ready\|\|!allowance\(\)\)\{event\.preventDefault\(\);return;\}[\s\S]+?\n    note\(ready\.key\);allowance\(\);\n  \}/);
+  assert.match(page,/const \{key,text\}=ready,done=await copy\(text\);\n    if\(done\)\{note\(key\);allowance\(\);\}/);
+  for(const way of ['github','mail'])assert(page.includes(`$('${way}').addEventListener('click',event=>send('${way}',event));`),way);
 });
 
 test('Catalog view links to the page, and the page stays out of the build',async()=>{
