@@ -135,7 +135,7 @@ export async function handleClosedPullRequest({pull,repository,request,log=conso
   const number=Number(match[1]);
   await tolerate([404,422],()=>request('DELETE',`/git/refs/heads/${pull.head.ref}`));
   if(pull.merged){
-    await tolerate([404,410],()=>request('POST',`/issues/${number}/comments`,{body:`The editor has accepted this proposal (pull request #${pull.number}). The correction appears on the site with the editor’s next catalog publication.`}));
+    await tolerate([404,410],()=>request('POST',`/issues/${number}/comments`,{body:`The editor has accepted this proposal (pull request #${pull.number}). It is checked against the item once more, and what is taken up appears on the site with the editor’s next catalog publication.`}));
     log(`#${number}: accepted`);return {status:'accepted',issue:number};
   }
   await tolerate([404,410],()=>request('POST',`/issues/${number}/comments`,{body:`Pull request #${pull.number} for this proposal was closed without being merged, so the proposal is not taken up as it stands.`}));
