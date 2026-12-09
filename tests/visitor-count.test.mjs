@@ -618,8 +618,9 @@ test('the four main views share one footer: the count at the left, the About lin
     const html=source(file);
     assert(html.includes(tag(page)+'</head>'),file);
     assert.equal(html.match(/data-visitor-page/g).length,1,file);assert.equal(html.match(/data-visitor-count/g).length,1,file);
-    // Nothing else is in the footer: no language list, editorial links or notes.
-    assert.equal(html.match(/<footer[\s\S]*?<\/footer>/)[0],footer,file);
+    // Nothing else is in the footer: no language list, editorial links or notes. Catalog view alone has,
+    // between the two, the link to the Propose a correction page (tests/proposal.test.mjs).
+    assert.equal(html.match(/<footer[\s\S]*?<\/footer>/)[0],page==='catalog'?footer.replace('</span><button','</span><a id="footer-propose" href="./propose.html">Propose a correction</a><button'):footer,file);
   }
   const guides=source('scripts/build-compilation-pilot.mjs');
   assert(guides.includes('<script type="module" src="${esc(base)}visitor-count.mjs" data-visitor-page="study-guides"></script></head>'));
@@ -627,6 +628,8 @@ test('the four main views share one footer: the count at the left, the About lin
   // On small screens the two share one line; the policy and support pages keep their own footer.
   const style=source('src/style.css');
   assert(style.includes('.site-footer>span:first-child:not([data-visitor-count]){width:100%}'));
+  // Catalog view's three stay on one line as well.
+  assert(style.includes('.site-footer:has(#footer-propose){flex-wrap:nowrap;gap:8px}'));
   assert.doesNotMatch(style,/\.site-footer>span:first-child\{width:100%\}/);
   const guideStyle=source('scripts/compilation-pilot.css');
   assert.match(guideStyle,/\.site-footer\{[^}]*font-size:10px;[^}]*display:flex;justify-content:space-between;[^}]*\}/);

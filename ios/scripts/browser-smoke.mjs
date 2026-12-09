@@ -55,6 +55,10 @@ try{
   assert.equal(await page.locator('.site-footer [data-visitor-count] a').count(),0);
   for(const file of ['visitors.html','visitor-graph.mjs','visitors.css'])await assert.rejects(fs.access(path.join(root,file)),{code:'ENOENT'},file);
   checks.push('No visitor counting and no visitor graph in the packaged site');
+  // Nor is the website's Propose a correction page, or the link to it.
+  assert.equal(await page.locator('#footer-propose').count(),0);
+  for(const file of ['propose.html','propose.mjs','propose.css','proposal.mjs','tar-reader.mjs'])await assert.rejects(fs.access(path.join(root,file)),{code:'ENOENT'},file);
+  checks.push('No correction proposals in the packaged site');
   await page.locator('#query').fill('God');await page.locator('#search-form button[type=submit]').click();
   await page.waitForFunction(()=>document.querySelector('#results')?.getAttribute('aria-busy')==='false'&&document.querySelectorAll('.result-row').length>0);
   checks.push('Full-text search via local Web Worker and index shards');

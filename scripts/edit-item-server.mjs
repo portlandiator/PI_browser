@@ -6,6 +6,7 @@ import {randomBytes,timingSafeEqual} from 'node:crypto';
 import {validId} from './item-store.mjs';
 import {catalogSource,PublishedItemStore,archiveFolder} from './published-catalog.mjs';
 import {CatalogEdits,previewDeletion} from './catalog-edits.mjs';
+import {listProposals,proposalList,reviewProposal,pastedProposal} from './catalog-proposals.mjs';
 import {githubTarget} from './github-target.mjs';
 import {tool,openInBrowser} from './publish-tools.mjs';
 
@@ -39,6 +40,22 @@ export async function startEditor({root=path.resolve(directory,'..'),port=0,open
       const input=JSON.parse(Buffer.concat(chunks).toString('utf8'));
       if(req.url==='/load'){send(200,await edits.load(input.id));return;}
       if(req.url==='/pending'){send(200,await edits.list());return;}
+      // Corrections proposed on the website: the accepted ones (files on
+      // GitHub), and one pasted from an e-mail. Reviewing saves nothing.
+      if(req.url==='/proposals'){
+        const taken=new Map(Object.entries((await edits.pending.read()).items).flatMap(([id,entry])=>(entry.proposals||[]).map(file=>[file,id])));
+        send(200,proposalList(await listProposals(root),taken));return;
+      }
+      if(req.url==='/proposal'){
+        let proposal,file=null;
+        if(typeof input.file==='string'){
+          const found=(await listProposals(root)).items.find(item=>item.file===input.file);
+          if(!found)throw Error('That proposal is no longer on GitHub.');
+          if(found.error)throw Error(found.error);
+          proposal=found.proposal;file=found.file;
+        }else proposal=await pastedProposal(input.text);
+        send(200,reviewProposal(await edits.load(proposal.id),proposal,file));return;
+      }
       if(busy){send(409,{error:'Wait for the current operation to finish.'});return;}
       busy=true;
       try{

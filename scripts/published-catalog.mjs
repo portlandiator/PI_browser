@@ -8,47 +8,14 @@ import fs from 'node:fs/promises';
 import path from 'node:path';
 import {createHash} from 'node:crypto';
 import {ItemStore,sourceFolders,describeMetadata} from './item-store.mjs';
+import {tarEntries} from '../src/tar-reader.mjs';
 
 export const archiveFolder='data/collection';
 const withheldList=sourceFolders[0]+'/withheld-original-ids.json';
 const shardPrefix={[sourceFolders[1]]:'original',[sourceFolders[2]]:'translated'};
 
-// The regular files of an uncompressed tar file: name → bytes (views of
-// `bytes`). Names come from the header, or from the pax or GNU record before
-// it when the name is long or not ASCII, as Python's tarfile writes them.
-export function tarEntries(bytes){
-  const files=new Map();let next=null,ended=false;
-  const field=(at,start,length)=>{const from=at+start,zero=bytes.indexOf(0,from);return bytes.toString('utf8',from,zero<0||zero>from+length?from+length:zero);};
-  for(let at=0;at+512<=bytes.length;){
-    if(bytes.readUInt32LE(at)===0&&bytes.subarray(at,at+512).every(byte=>byte===0)){ended=true;break;}
-    let sum=0;for(let i=0;i<512;i++)sum+=i>=148&&i<156?32:bytes[at+i];
-    if(sum!==parseInt(field(at,148,8).trim(),8))throw Error('Not a tar file, or a damaged one (entry at byte '+at+').');
-    const size=parseInt(field(at,124,12).trim()||'0',8),type=String.fromCharCode(bytes[at+156]||48),data=at+512;
-    if(!Number.isSafeInteger(size)||data+size>bytes.length)throw Error('The tar file ends inside an entry (at byte '+at+').');
-    const content=bytes.subarray(data,data+size);
-    if(type==='x'){
-      // pax records: "LENGTH key=value\n", LENGTH counting the whole record.
-      for(let i=0;i<content.length;){
-        const space=content.indexOf(32,i),length=Number(content.toString('latin1',i,space));
-        if(space<0||!Number.isInteger(length)||length<=0)throw Error('Unreadable pax record in the tar file (at byte '+at+').');
-        const record=content.toString('utf8',space+1,i+length-1),equals=record.indexOf('=');
-        if(record.slice(0,equals)==='path')next=record.slice(equals+1);
-        i+=length;
-      }
-    }else if(type==='L'){const zero=content.indexOf(0);next=content.toString('utf8',0,zero<0?content.length:zero);}
-    else{
-      if(type==='0'||type==='7'){
-        const prefix=field(at,345,155),name=next??(prefix?prefix+'/':'')+field(at,0,100);
-        if(files.has(name))throw Error('Duplicate entry in the tar file: '+name);
-        files.set(name,content);
-      }
-      if(type!=='g')next=null;
-    }
-    at=data+Math.ceil(size/512)*512;
-  }
-  if(!ended)throw Error('The tar file is cut short: its end mark is missing.');
-  return files;
-}
+// The tar reader is shared with the website's Propose a correction page.
+export {tarEntries};
 
 // The shard that holds a text, as scripts/archive-sources.py assigns it.
 export const textShard=(folder,file)=>`${shardPrefix[folder]}-${createHash('sha256').update(file,'utf8').digest('hex')[0]}.tar`;

@@ -30,6 +30,7 @@ import {PendingCatalogEdits,publishedFiles,prepareCatalogProposal,catalogBody,co
 import {editorialExports} from './editorial-exports.mjs';
 import {additionsFile,planAdditions,subjectTable,additionsBody} from './subject-additions.mjs';
 import {catalogSource} from './published-catalog.mjs';
+import {proposalCredits} from './catalog-proposals.mjs';
 
 const projectRoot=path.resolve(path.dirname(fileURLToPath(import.meta.url)),'..');
 const target='data/subject-edits.json';
@@ -253,6 +254,10 @@ async function main(args){
     if(decisions&&!catalog.blobs.has(target)){const file=path.join(stage,'subject-edits.json');await fs.writeFile(file,await files.read(target));catalog.blobs.set(target,file);}
     if(additionsBlob&&!catalog.blobs.has(additionsFile))catalog.blobs.set(additionsFile,additionsBlob);
     catalog.skipped.push(...conflicts);
+    // Corrections that take up proposals from the website remove those
+    // proposals' files from GitHub in the same pull request.
+    const credits=await proposalCredits(files,entries,catalog.edits.map(e=>e.id));
+    for(const file of credits.files)catalog.blobs.set(file,null);
     // Items with nothing to publish still go to the source folders (an edit
     // matching the published catalog, a deletion of an unpublished item).
     const localOnly=[...catalog.skipped.filter(s=>s.applyOnly).map(s=>s.id),...catalog.deletions.filter(d=>!d.archived).map(d=>d.id)];
@@ -274,7 +279,7 @@ async function main(args){
     }
     const added=additions?.added.length||0;
     const {title,kind}=publicationTitle({corrections:catalog.edits.length,deletions:catalog.deletions.filter(d=>d.archived).length,additions:added,decisions:(decisions?.total||0)-added});
-    const body=[included.length||catalog.skipped.length?catalogBody(catalog):'',decisions?decisionsBody(decisions,exports.map(entry=>path.basename(entry.file)).join(', ')):'',additions?additionsBody(additions):''].filter(Boolean).join('\n\n');
+    const body=[included.length||catalog.skipped.length?catalogBody(catalog):'',credits.text,decisions?decisionsBody(decisions,exports.map(entry=>path.basename(entry.file)).join(', ')):'',additions?additionsBody(additions):''].filter(Boolean).join('\n\n');
     const result=await publishChanges(projectRoot,[],title,{kind,toolName:'Publish-Editorial-Decisions.cmd',body,blobs:catalog.blobs,target:repository,account});
     if(!result)return;
     // From here on the pull request exists: record it first, so that the next

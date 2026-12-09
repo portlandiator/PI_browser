@@ -8,12 +8,14 @@
 //
 // Pending entries live in Downloads/subject-edits.json under `catalogEdits`:
 //   {format: 1,
-//    items: {ID: {action: 'edit', savedAt, state, fields, metadata, original, english, changed, unchanged}
+//    items: {ID: {action: 'edit', savedAt, state, fields, metadata, original, english, changed, unchanged, proposals}
 //                | {action: 'delete', savedAt, state}},     (either may carry base: 'published')
 //    pullRequest: {number, url, branch, openedAt, ids, decisions},   (after publishing)
 //    publishedDecisions: [digest]}   (exported decisions already published)
 // `state` is the content of the source files the entry was based on, and
-// `unchanged` names the texts left as those files have them. An entry saved
+// `unchanged` names the texts left as those files have them. `proposals` names
+// the website proposals (files under proposals/catalog) the edit took up; their
+// files are removed when it is published. An entry saved
 // in a folder without source folders was based on the published catalog
 // instead and says so (`base`). After
 // publishing, an entry carries `publishedIn` and `applied`, and stays until the
@@ -111,7 +113,8 @@ export function describeChanges(before,after){
   }
   return changed;
 }
-const pendingView=entry=>entry?{action:entry.action,savedAt:entry.savedAt,changed:entry.changed||[],publishedIn:entry.publishedIn||null,applied:entry.applied||null}:null;
+const pendingView=entry=>entry?{action:entry.action,savedAt:entry.savedAt,changed:entry.changed||[],publishedIn:entry.publishedIn||null,applied:entry.applied||null,...entry.proposals?.length&&{proposals:entry.proposals}}:null;
+const proposalFile=/^proposals\/catalog\/[A-Za-z0-9_.-]+\.json$/;
 
 // The editor's view of the catalog: source items with their pending edits.
 export class CatalogEdits{
@@ -136,7 +139,10 @@ export class CatalogEdits{
     const changed=describeChanges(current,input);
     if(!changed.length){await this.pending.remove(current.id);return {...this.view(current,null),note:`This matches the ${this.store.published?'published catalog':'source files'}; nothing is pending for this item.`};}
     const unchanged=languages.filter(([language])=>(input[language]??null)===(current[language]??null)).map(([language])=>language);
-    const entry={action:'edit',savedAt:new Date().toISOString(),state:current.state,fields:current.fields,metadata:input.metadata,original:input.original,english:input.english,changed,unchanged,...this.base};
+    // Proposals from the website that this edit takes up, with those of the
+    // edit it replaces.
+    const proposals=[...new Set([...((await this.pending.get(current.id))?.proposals||[]),...(Array.isArray(input.proposals)?input.proposals:[])])].filter(file=>typeof file==='string'&&proposalFile.test(file));
+    const entry={action:'edit',savedAt:new Date().toISOString(),state:current.state,fields:current.fields,metadata:input.metadata,original:input.original,english:input.english,changed,unchanged,...proposals.length&&{proposals},...this.base};
     await this.pending.set(current.id,entry);
     return this.view(current,entry);
   }

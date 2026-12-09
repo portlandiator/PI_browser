@@ -72,6 +72,34 @@ Edit-Catalog-Item.cmd
   deletion; the deletion is then pending like an edit.
   Use Update-Collection.cmd to add or rename items.
 
+  Proposed corrections. Anyone can propose a correction from the website:
+  "Propose a correction" at the foot of Catalog view opens a page like this
+  editor, where a visitor corrects an item and sends the correction.
+  - With a GitHub account the proposal arrives as an issue, and GitHub opens
+    a pull request for it within a minute ("Correction proposal for <ID>").
+    Its description shows every change. Merge it to accept the proposal for
+    editing; close it without merging to decline. Merging publishes nothing
+    and starts no rebuild: it only adds a small file under proposals\catalog.
+    Each account can send three proposals in 24 hours; a fourth is closed
+    with an explanation.
+  - Without an account the proposal comes by e-mail to the address on the
+    website's support page.
+  The editor lists the accepted proposals under "Proposed corrections" near
+  the top of the page. Click Review: the item opens with the proposal filled
+  in, and a yellow note says what was filled in, what the item already had,
+  and what could not be placed because the text has changed since. For a
+  proposal that came by e-mail, open "A proposal received by e-mail", paste
+  the whole e-mail and click Review the pasted proposal. Check and adjust
+  the item, then click Save as pending edit as for any correction; nothing
+  is saved before that. Publish-Editorial-Decisions.cmd publishes it with
+  your other edits, names the proposer in the pull request and removes the
+  proposal from the list. To drop an accepted proposal instead, delete its
+  file in proposals\catalog on GitHub.
+  One-time setting on GitHub, so that proposals can become pull requests:
+  Settings, Actions, General, Workflow permissions, tick "Allow GitHub
+  Actions to create and approve pull requests". Until then each proposal's
+  issue gets a comment with a link that opens its pull request in one click.
+
 Publish-Editorial-Decisions.cmd
   Publishes, as one pull request, the pending catalog edits and deletions
   and (if one is found) a subject-edits.json exported from the review pages

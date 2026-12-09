@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#203a32">
+  <meta name="description" content="Propose a correction to an item of the Partial Inventory browser: its catalogue details, its original text or its English translation.">
+  <title>Propose a correction · Partial Inventory browser</title>
+  <link rel="icon" type="image/svg+xml" href="./favicon.svg">
+  <script src="./site.js"></script>
+  <link rel="stylesheet" href="./style.css">
+  <link rel="stylesheet" href="./theme.css">
+  <link rel="stylesheet" href="./propose.css">
+  <script type="module" src="./propose.mjs"></script>
+</head>
+<body>
+  <a href="#main" class="skip-link">Skip to content</a>
+  <header class="masthead">
+    <a class="brand" href="./" aria-label="Partial Inventory browser home"><svg viewBox="0 0 40 40" aria-hidden="true"><path d="M20 10c-5-4-11-4-16-3v24c6-1 11 0 16 4 5-4 10-5 16-4V7c-5-1-11-1-16 3Zm0 0v25M9 13c3 0 5 1 7 2m-7 5c3 0 5 1 7 2m8-7c2-1 4-2 7-2m-7 9c2-1 4-2 7-2"/></svg><span>Partial Inventory<span class="brand-sub">BROWSER</span></span></a>
+    <nav aria-label="Main navigation"><a href="./">Catalog</a><a href="./volume-view.html">Volumes</a><a href="./subjects.html">Subjects</a><a href="./study-guides/index.html">Study guides</a></nav>
+    <button id="theme-toggle" class="theme-toggle" type="button" role="switch" aria-checked="false" aria-label="Darkest night"><span class="wide-label">Darkest night</span><span class="phone-label">Night</span><span class="theme-track" aria-hidden="true"><span></span></span><span class="wide-label">Midday</span><span class="phone-label">Day</span></button>
+  </header>
+  <main id="main" tabindex="-1" class="propose-page">
+    <div class="eyebrow">Catalog</div>
+    <h1>Propose a correction.</h1>
+    <p class="propose-intro">If an item’s catalogue details, its original text or its English translation has a mistake, open the item here, correct it and send the correction. It reaches the editor as a proposal; nothing on this site changes until the editor has accepted and published it. Each person can send three proposals a day.</p>
+    <form id="lookup" class="propose-lookup">
+      <label for="id">Exact catalog ID</label>
+      <div><input id="id" name="id" placeholder="For example, AB12891" required autocomplete="off" autocapitalize="characters" spellcheck="false"><button class="primary" id="load" type="submit">Open item</button></div>
+    </form>
+    <p id="status" class="propose-status" role="status" aria-live="polite">Enter an ID to begin. It is the code shown with every item in Catalog view.</p>
+    <section id="editor" hidden>
+      <div class="propose-heading"><h2 id="heading"></h2><a id="live" target="_blank" rel="noopener">View the item ↗</a></div>
+      <details open>
+        <summary>Catalogue details</summary>
+        <p class="propose-note">These are the source values, including the source’s period labels and any HTML links. Keep the uncertainty of a date as it is written. The ID cannot be changed.</p>
+        <div id="fields" class="propose-fields"></div>
+      </details>
+      <details open>
+        <summary>Original text</summary>
+        <p class="propose-note" id="original-note"></p>
+        <textarea id="original" aria-label="Original source text" dir="rtl" lang="fa" rows="14" spellcheck="false" hidden></textarea>
+      </details>
+      <details open>
+        <summary>English translation</summary>
+        <p class="propose-note" id="english-note"></p>
+        <textarea id="english" aria-label="English translation source text" rows="14" spellcheck="true" hidden></textarea>
+      </details>
+      <label class="propose-reason" for="note"><span>Why is this a correction?</span> Name the source you compared with, or the reason. It helps the editor decide, and it is sent with the proposal.</label>
+      <textarea id="note" rows="3" maxlength="2000"></textarea>
+      <div class="propose-actions"><button class="primary" id="review" type="button">Review the proposal</button><button class="secondary" id="undo" type="button">Undo all changes</button><span id="changes" class="propose-badge"></span></div>
+    </section>
+    <section id="send" class="propose-send" aria-labelledby="send-title" tabindex="-1" hidden>
+      <h2 id="send-title">Your proposal</h2>
+      <ul id="summary" class="propose-summary"></ul>
+      <p id="allowance" class="propose-note"></p>
+      <div class="propose-ways">
+        <div>
+          <h3>With a GitHub account</h3>
+          <p>GitHub opens with the proposal filled in. Sign in if it asks, then press <strong>Create</strong>. A pull request for the editor is opened from it within a minute, and GitHub tells you what becomes of it. The proposal and your GitHub name are public there.</p>
+          <p id="github-paste" class="propose-paste" hidden>This proposal is too long to hand over in a link. It has been copied instead: on GitHub, paste it over the line that asks for it, then press <strong>Create</strong>.</p>
+          <a class="primary" id="github" target="_blank" rel="noopener">Continue on GitHub ↗</a>
+        </div>
+        <div>
+          <h3>Without an account</h3>
+          <p>Send the proposal by e-mail to <a id="mail-address" href="mailto:loomofreality@gmail.com">loomofreality@gmail.com</a>. The editor sees your address with it and uses it only to answer you.</p>
+          <p id="mail-paste" class="propose-paste" hidden>This proposal is too long for a ready-made e-mail. It has been copied instead: paste it over the line that asks for it.</p>
+          <a class="secondary" id="mail">Write the e-mail</a>
+          <button class="secondary" id="copy" type="button">Copy the proposal</button>
+        </div>
+      </div>
+      <details class="propose-text"><summary>The proposal as it is sent</summary><textarea id="text" rows="8" readonly spellcheck="false" aria-label="The proposal as it is sent"></textarea></details>
+    </section>
+  </main>
+  <footer class="site-footer"><span>Partial Inventory browser</span><span><a href="./privacy.html">Privacy policy</a> · <a href="./support.html">Support</a></span></footer>
+</body>
+</html>
