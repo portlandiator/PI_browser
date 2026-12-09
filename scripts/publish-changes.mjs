@@ -117,8 +117,9 @@ export async function githubAccount(root,gh){return JSON.parse(await run(gh,['ap
 // Two of them could change the same files, so a tool waits for the earlier one
 // to be merged or closed.
 export async function openProposals(root,{gh,repository}){
-  const open=JSON.parse(await run(gh,['pr','list','--repo',repository,'--state','open','--limit','100','--json','number,url,title,headRefName'],root,true));
-  return open.filter(pr=>/^(maintenance|catalog)\//.test(pr.headRefName));
+  const open=JSON.parse(await run(gh,['pr','list','--repo',repository,'--state','open','--limit','100','--json','number,url,title,headRefName,isCrossRepository'],root,true));
+  // A branch of that name in someone's fork is not a tool's pull request.
+  return open.filter(pr=>!pr.isCrossRepository&&/^(maintenance|catalog)\//.test(pr.headRefName));
 }
 export async function requireNoOpenProposals(root,target){
   const open=await openProposals(root,target);

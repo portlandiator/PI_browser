@@ -1,0 +1,40 @@
+name: Correction proposals
+# The website's Propose a correction page sends a visitor here with an issue
+# that holds a proposed correction of one catalog item. When such an issue is
+# opened, this writes the proposal as a file under proposals/catalog on a new
+# branch and opens a pull request for the editor; a person's fourth proposal
+# in 24 hours is closed instead. Any other issue is left alone. When a
+# proposal's pull request is closed, its branch is removed and the issue is
+# told. The steps are scripts/correction-proposals.mjs.
+#
+# Only the two scripts are checked out, always from the default branch: no
+# file of a pull request and nothing a proposer wrote is ever run.
+on:
+  issues:
+    types: [opened]
+  pull_request_target:
+    types: [closed]
+permissions:
+  contents: write
+  issues: write
+  pull-requests: write
+jobs:
+  proposal:
+    if: github.event_name == 'issues' || startsWith(github.event.pull_request.head.ref, 'proposals/issue-')
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.repository.default_branch }}
+          sparse-checkout: |
+            scripts/correction-proposals.mjs
+            src/proposal.mjs
+          sparse-checkout-cone-mode: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Read the proposal and open its pull request
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: node scripts/correction-proposals.mjs

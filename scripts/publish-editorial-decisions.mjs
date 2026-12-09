@@ -29,6 +29,8 @@ import {liveSite} from './catalog-deletion.mjs';
 import {PendingCatalogEdits,publishedFiles,prepareCatalogProposal,catalogBody,conflictingEntries,applyLocally,settlePullRequest,withStage} from './catalog-edits.mjs';
 import {editorialExports} from './editorial-exports.mjs';
 import {additionsFile,planAdditions,subjectTable,additionsBody} from './subject-additions.mjs';
+import {catalogSource} from './published-catalog.mjs';
+import {proposalCredits} from './catalog-proposals.mjs';
 
 const projectRoot=path.resolve(path.dirname(fileURLToPath(import.meta.url)),'..');
 const target='data/subject-edits.json';
@@ -142,6 +144,16 @@ const describe=(catalog)=>{
   for(const s of catalog.skipped)console.log(`  ${s.id}: ${s.applyOnly?'already matches the published catalog; written to the source folders only':'not included: '+s.reason}`);
 };
 
+// Publishing catalog edits needs the source folders: the edits are checked
+// against them and written to them once the pull request is open, so that a
+// later Update-Collection.cmd cannot undo them. A folder without them (anyone's
+// copy of the repository) can still edit the published catalog; this returns
+// what to tell its user, or '' when the edits can be published.
+export async function unpublishableHere(root,ids,file){
+  if(!ids.length||await catalogSource(root)!=='published')return '';
+  return `This folder has no source folders, so its ${plural(ids.length,'pending catalog edit')} (${ids.join(', ')}) cannot be published from here yet: publishing checks catalog edits against the source folders and writes them there. The edits stay saved in ${file}.`;
+}
+
 // Write entries to the source folders, then settle them in the pending file:
 // those only applied locally are done; those in the pull request record where
 // they were written. An entry saved again meanwhile is left alone.
@@ -183,9 +195,15 @@ async function main(args){
     })(),
   ]);
   const failed=checks.find(r=>r.status==='rejected');if(failed)throw failed.reason;
-  const waiting=(await pending.read()).items;
-  const ids=Object.keys(waiting);
+  let waiting=(await pending.read()).items;
+  let ids=Object.keys(waiting);
   console.log(ids.length?`Pending catalog edits (${pending.file}): ${ids.join(', ')}`:'No catalog edits are pending (Edit-Catalog-Item.cmd lists them; an edit is pending once it is saved there).');
+  const setAside=await unpublishableHere(projectRoot,ids,pending.file);
+  if(setAside){
+    if(!exports.length)throw Error(setAside);
+    console.log(setAside+' Exported subject decisions, if any, are published without them.');
+    waiting={};ids=[];
+  }
   if(!exports.length&&!ids.length)throw Error('Nothing to publish: no catalog edits are pending (save them with Edit-Catalog-Item.cmd) and no exported subject-edits.json was found in Downloads (use "Export decisions" on a review page, or drag the file onto this tool).');
   return withStage(async stage=>{
     const conflicts=await conflictingEntries(projectRoot,waiting);
@@ -236,6 +254,10 @@ async function main(args){
     if(decisions&&!catalog.blobs.has(target)){const file=path.join(stage,'subject-edits.json');await fs.writeFile(file,await files.read(target));catalog.blobs.set(target,file);}
     if(additionsBlob&&!catalog.blobs.has(additionsFile))catalog.blobs.set(additionsFile,additionsBlob);
     catalog.skipped.push(...conflicts);
+    // Corrections that take up proposals from the website remove those
+    // proposals' files from GitHub in the same pull request.
+    const credits=await proposalCredits(files,entries,catalog.edits.map(e=>e.id));
+    for(const file of credits.files)catalog.blobs.set(file,null);
     // Items with nothing to publish still go to the source folders (an edit
     // matching the published catalog, a deletion of an unpublished item).
     const localOnly=[...catalog.skipped.filter(s=>s.applyOnly).map(s=>s.id),...catalog.deletions.filter(d=>!d.archived).map(d=>d.id)];
@@ -257,7 +279,7 @@ async function main(args){
     }
     const added=additions?.added.length||0;
     const {title,kind}=publicationTitle({corrections:catalog.edits.length,deletions:catalog.deletions.filter(d=>d.archived).length,additions:added,decisions:(decisions?.total||0)-added});
-    const body=[included.length||catalog.skipped.length?catalogBody(catalog):'',decisions?decisionsBody(decisions,exports.map(entry=>path.basename(entry.file)).join(', ')):'',additions?additionsBody(additions):''].filter(Boolean).join('\n\n');
+    const body=[included.length||catalog.skipped.length?catalogBody(catalog):'',credits.text,decisions?decisionsBody(decisions,exports.map(entry=>path.basename(entry.file)).join(', ')):'',additions?additionsBody(additions):''].filter(Boolean).join('\n\n');
     const result=await publishChanges(projectRoot,[],title,{kind,toolName:'Publish-Editorial-Decisions.cmd',body,blobs:catalog.blobs,target:repository,account});
     if(!result)return;
     // From here on the pull request exists: record it first, so that the next

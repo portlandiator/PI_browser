@@ -41,6 +41,16 @@
         if (event.clientX < rect.left || event.clientX > rect.right || event.clientY < rect.top || event.clientY > rect.bottom) dialog.close();
       });
     }
+    // Catalog view's Propose a correction link opens the item being read.
+    const propose = document.getElementById('footer-propose');
+    if (propose) {
+      const withItem = () => {
+        const id = new URLSearchParams(location.search).get('id'), url = new URL(propose.href);
+        url.search = id ? '?id=' + encodeURIComponent(id) : '';
+        propose.href = url.href;
+      };
+      for (const type of ['pointerdown', 'focus', 'click']) propose.addEventListener(type, withItem);
+    }
     sync();
   });
   window.addEventListener('storage', event => {

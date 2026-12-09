@@ -3,9 +3,9 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs/promises';
 import path from 'node:path';
 import os from 'node:os';
-import {gzipSync} from 'node:zlib';
+import {gzipSync,gunzipSync} from 'node:zlib';
 import {createHash} from 'node:crypto';
-import {packageWebsite,safePath,visitorCountModule,withoutVisitorCount,visitorGraphFiles} from '../scripts/package-website.mjs';
+import {packageWebsite,safePath,visitorCountModule,withoutVisitorCount,visitorGraphFiles,proposalPageFiles,proposalLink} from '../scripts/package-website.mjs';
 const sha=x=>createHash('sha256').update(x).digest('hex');
 async function fixture(t) {
   const root=await fs.mkdtemp(path.join(os.tmpdir(),'pi-ios-test-'));
@@ -85,6 +85,33 @@ test('leaves the website\'s graph of visitor counts out of the app',async t=>{
   const again=await fixture(t);
   await fs.appendFile(path.join(again.site,'visitor-graph.mjs'),'\n// changed');
   await assert.rejects(packageWebsite(again),/Length|Hash/);
+});
+test('leaves the website\'s Propose a correction page out of the app, with the link to it',async t=>{
+  const args=await fixture(t);
+  // The website publishes the page with its scripts and styles, and Catalog view's footer links to it.
+  const published=await fs.readFile(new URL('../../src/index.html',import.meta.url),'utf8');
+  assert.match(published,proposalLink);
+  const footer=published.match(/<footer[\s\S]*?<\/footer>/)[0];
+  const inventory=JSON.parse(gunzipSync(await fs.readFile(path.join(args.audit,'files.json.gz'))));
+  const add=async(name,value)=>{const bytes=Buffer.from(value);await fs.writeFile(path.join(args.site,name),bytes);const entry={path:name,bytes:bytes.length,sha256:sha(bytes)};const at=inventory.findIndex(file=>file.path===name);if(at<0)inventory.push(entry);else inventory[at]=entry;};
+  for(const file of proposalPageFiles)await add(file,await fs.readFile(new URL('../../src/'+file,import.meta.url)));
+  await add('index.html','<h1>Collection</h1>'+footer);
+  const encoded=gzipSync(JSON.stringify(inventory));await fs.writeFile(path.join(args.audit,'files.json.gz'),encoded);
+  const summary=JSON.parse(await fs.readFile(path.join(args.audit,'summary.json'),'utf8'));
+  await fs.writeFile(path.join(args.audit,'summary.json'),JSON.stringify({...summary,manifestSha256:sha(encoded),publicBytes:inventory.reduce((n,x)=>n+x.bytes,0)}));
+  await packageWebsite(args);
+  const listed=JSON.parse(await fs.readFile(path.join(args.output,'offline-files.json'),'utf8')).files.map(file=>file.path);
+  for(const file of proposalPageFiles){
+    await assert.rejects(fs.access(path.join(args.output,file)),{code:'ENOENT'},file);
+    assert(!listed.includes(file),file);
+  }
+  // Catalog view keeps its footer, without the link; nothing packaged leads to the page.
+  const packaged=await fs.readFile(path.join(args.output,'index.html'),'utf8');
+  assert.equal(packaged,'<h1>Collection</h1>'+footer.replace(proposalLink,''));
+  assert.match(packaged,/<span data-visitor-count>Partial Inventory browser<\/span><button class="text-button" id="footer-about">/);
+  for(const file of await fs.readdir(args.output,{recursive:true})){
+    if(/\.(?:html|js|mjs|css)$/.test(file))assert.doesNotMatch(await fs.readFile(path.join(args.output,file),'utf8'),/propose\.html|propose\.mjs|proposal\.mjs/,file);
+  }
 });
 test('rejects changed source bytes before publishing any output',async t=>{
   const args=await fixture(t);await fs.writeFile(path.join(args.site,'index.html'),'tampered');

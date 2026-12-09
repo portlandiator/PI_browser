@@ -1,0 +1,58 @@
+/* Propose a correction (propose.html, propose.mjs): the catalog item editor of
+   the maintenance tools, as a page of the site. It uses the site's colours, so
+   it follows the day and night themes. */
+.propose-page{max-width:1100px;padding-top:48px;padding-bottom:64px;font-size:16px;line-height:1.6}
+.propose-intro{max-width:700px;font-size:15px;line-height:1.75;color:var(--muted);margin-bottom:30px}
+.propose-page a:not(.primary):not(.secondary){color:var(--link);text-decoration:underline;text-underline-offset:3px}
+.propose-page h2{font-size:26px;letter-spacing:-.4px;margin:0}
+.propose-page h3{font-size:19px;margin:0 0 8px}
+.propose-lookup label,.propose-reason{display:block;font-size:14px;margin-bottom:6px}
+.propose-lookup>div{display:flex;gap:12px;flex-wrap:wrap}
+.propose-lookup input{flex:0 1 280px;font-size:16px;min-height:46px}
+.propose-status{font-size:15px;color:var(--muted);min-height:24px;margin:14px 0 26px;white-space:pre-wrap}
+.propose-status.error{color:var(--error)}
+.propose-heading{display:flex;align-items:baseline;justify-content:space-between;gap:16px;flex-wrap:wrap;margin-bottom:14px}
+.propose-heading a{font-size:14px;display:inline-flex;align-items:center;min-height:40px}
+.propose-page details{border-top:1px solid var(--rule);padding:16px 0}
+.propose-page summary{font-size:21px;cursor:pointer;padding:4px 0}
+.propose-note{font-size:14px;color:var(--muted);max-width:780px;margin:8px 0 14px}
+.propose-fields{display:grid;grid-template-columns:1fr 1fr;gap:14px 24px}
+.propose-fields label{display:block;min-width:0}
+.propose-fields label>span{display:block;font-size:13px;margin-bottom:4px}
+.propose-fields label.changed>span,.propose-page textarea.changed{font-weight:600}
+.propose-fields label.changed>span:after{content:' · changed';color:var(--gold);font-weight:400}
+.propose-page textarea{display:block;width:100%;font:inherit;font-size:16px;line-height:1.6;border-radius:4px;padding:9px 11px;resize:vertical}
+.propose-page textarea[readonly]{color:var(--muted)}
+.propose-page textarea.changed{font-weight:inherit;border-color:var(--gold);box-shadow:0 0 0 1px var(--gold)}
+.propose-page textarea:focus-visible{outline:2px solid var(--gold);outline-offset:3px}
+#original{font-family:"Scheherazade New",serif;font-size:22px;line-height:1.9}
+.propose-reason{border-top:1px solid var(--rule);padding-top:20px;margin-top:4px;color:var(--muted)}
+.propose-reason span{display:block;font-size:21px;color:var(--ink);margin-bottom:2px}
+.propose-actions{position:sticky;bottom:0;display:flex;gap:12px;align-items:center;flex-wrap:wrap;background:var(--paper);border-top:1px solid var(--rule);padding:16px 0;margin-top:22px}
+.propose-badge{font-size:14px;color:var(--muted)}
+.propose-send{border:1px solid var(--control-rule);border-radius:6px;background:var(--white);padding:24px 26px;margin-top:30px}
+.propose-send:focus{outline:none}
+.propose-summary{list-style:none;padding:0;margin:16px 0}
+.propose-summary li{border-top:1px solid var(--rule);padding:10px 0;font-size:15px;overflow-wrap:anywhere}
+.propose-summary strong{display:block;font-weight:600;font-size:13px;letter-spacing:.2px;margin-bottom:3px}
+.propose-summary del{color:var(--error);text-decoration-thickness:1px}
+.propose-summary ins{text-decoration:none;background:var(--highlight);border-radius:2px;padding:0 2px}
+.propose-summary .context{color:var(--muted)}
+.propose-summary [dir=rtl]{font-family:"Scheherazade New",serif;font-size:19px;line-height:1.8}
+.propose-ways{display:grid;grid-template-columns:1fr 1fr;gap:20px 36px;border-top:1px solid var(--rule);padding-top:20px}
+.propose-ways p{font-size:15px;margin:0 0 14px}
+.propose-ways .primary,.propose-ways .secondary{margin:0 8px 8px 0}
+.propose-ways .primary:hover,.propose-ways .secondary:hover{text-decoration:none}
+.propose-ways [aria-disabled=true]{opacity:.45;cursor:default}
+.propose-paste{border-left:3px solid var(--gold);padding-left:12px}
+.propose-text{margin-top:10px}
+.propose-text summary{font-size:15px;color:var(--muted);min-height:40px;align-content:center}
+.propose-text textarea{font:13px/1.5 ui-monospace,Consolas,monospace;margin-top:10px}
+@media(max-width:700px){
+  .propose-page{padding-top:31px;padding-bottom:40px}
+  .propose-fields,.propose-ways{grid-template-columns:1fr}
+  .propose-lookup input{flex:1 1 180px}
+  .propose-send{padding:18px 16px}
+  .propose-page h2{font-size:23px}
+}
+@media print{.propose-actions,.propose-lookup,.propose-ways{display:none}}

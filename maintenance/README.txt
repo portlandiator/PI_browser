@@ -31,7 +31,19 @@ CATALOG TEXTS AND METADATA
 These two tools read and change the source folders in this project folder:
   original_texts - copy, translated_texts - copy, metadata - copy
 Those folders are not stored in Git. If they are missing, copy them here from
-your master copy first; both tools stop with an explanation if they are absent.
+your master copy first. Update-Collection.cmd stops with an explanation if
+they are absent, and so does Edit-Catalog-Item.cmd if only one or two are.
+
+On another computer, in a copy of the project made from GitHub, none of the
+three is there. Edit-Catalog-Item.cmd then opens the published catalog
+instead: the copy in data\collection, as recent as that folder's last update
+from GitHub, without the original texts that are withheld from publication.
+It unpacks nothing and creates no source folders. Edits are saved on that
+computer as usual, but Publish-Editorial-Decisions.cmd cannot publish them
+yet: it checks catalog edits against the source folders and writes them
+there, and says so when a folder has none. The launchers are for Windows; on
+a Mac or Linux the same editor starts with "node scripts/edit-item-server.mjs"
+in the project folder.
 
 Edit-Catalog-Item.cmd
   Correct one item's metadata, original text or English translation, or
@@ -59,6 +71,34 @@ Edit-Catalog-Item.cmd
   the volume PDFs are not changed. Type the ID again and click Mark for
   deletion; the deletion is then pending like an edit.
   Use Update-Collection.cmd to add or rename items.
+
+  Proposed corrections. Anyone can propose a correction from the website:
+  "Propose a correction" at the foot of Catalog view opens a page like this
+  editor, where a visitor corrects an item and sends the correction.
+  - With a GitHub account the proposal arrives as an issue, and GitHub opens
+    a pull request for it within a minute ("Correction proposal for <ID>").
+    Its description shows every change. Merge it to accept the proposal for
+    editing; close it without merging to decline. Merging publishes nothing
+    and starts no rebuild: it only adds a small file under proposals\catalog.
+    Each account can send three proposals in 24 hours; a fourth is closed
+    with an explanation.
+  - Without an account the proposal comes by e-mail to the address on the
+    website's support page.
+  The editor lists the accepted proposals under "Proposed corrections" near
+  the top of the page. Click Review: the item opens with the proposal filled
+  in, and a yellow note says what was filled in, what the item already had,
+  and what could not be placed because the text has changed since. For a
+  proposal that came by e-mail, open "A proposal received by e-mail", paste
+  the whole e-mail and click Review the pasted proposal. Check and adjust
+  the item, then click Save as pending edit as for any correction; nothing
+  is saved before that. Publish-Editorial-Decisions.cmd publishes it with
+  your other edits, names the proposer in the pull request and removes the
+  proposal from the list. To drop an accepted proposal instead, delete its
+  file in proposals\catalog on GitHub.
+  One-time setting on GitHub, so that proposals can become pull requests:
+  Settings, Actions, General, Workflow permissions, tick "Allow GitHub
+  Actions to create and approve pull requests". Until then each proposal's
+  issue gets a comment with a link that opens its pull request in one click.
 
 Publish-Editorial-Decisions.cmd
   Publishes, as one pull request, the pending catalog edits and deletions

@@ -8,12 +8,16 @@
 //
 // Pending entries live in Downloads/subject-edits.json under `catalogEdits`:
 //   {format: 1,
-//    items: {ID: {action: 'edit', savedAt, state, fields, metadata, original, english, changed, unchanged}
-//                | {action: 'delete', savedAt, state}},
+//    items: {ID: {action: 'edit', savedAt, state, fields, metadata, original, english, changed, unchanged, proposals}
+//                | {action: 'delete', savedAt, state}},     (either may carry base: 'published')
 //    pullRequest: {number, url, branch, openedAt, ids, decisions},   (after publishing)
 //    publishedDecisions: [digest]}   (exported decisions already published)
 // `state` is the content of the source files the entry was based on, and
-// `unchanged` names the texts left as those files have them. After
+// `unchanged` names the texts left as those files have them. `proposals` names
+// the website proposals (files under proposals/catalog) the edit took up; their
+// files are removed when it is published. An entry saved
+// in a folder without source folders was based on the published catalog
+// instead and says so (`base`). After
 // publishing, an entry carries `publishedIn` and `applied`, and stays until the
 // pull request is merged (it is proposed again if the pull request is closed).
 import fs from 'node:fs/promises';
@@ -109,11 +113,14 @@ export function describeChanges(before,after){
   }
   return changed;
 }
-const pendingView=entry=>entry?{action:entry.action,savedAt:entry.savedAt,changed:entry.changed||[],publishedIn:entry.publishedIn||null,applied:entry.applied||null}:null;
+const pendingView=entry=>entry?{action:entry.action,savedAt:entry.savedAt,changed:entry.changed||[],publishedIn:entry.publishedIn||null,applied:entry.applied||null,...entry.proposals?.length&&{proposals:entry.proposals}}:null;
+const proposalFile=/^proposals\/catalog\/[A-Za-z0-9_.-]+\.json$/;
 
 // The editor's view of the catalog: source items with their pending edits.
 export class CatalogEdits{
-  constructor(root,options){this.root=path.resolve(root);this.store=new ItemStore(root);this.pending=new PendingCatalogEdits(root,options);}
+  // `options.store`: where the items are read (the source folders unless given).
+  constructor(root,options){this.root=path.resolve(root);this.store=options?.store||new ItemStore(root);this.pending=new PendingCatalogEdits(root,options);}
+  get base(){return this.store.published?{base:'published'}:{};}
   view(current,entry){
     const item={...current,pending:pendingView(entry)};
     return entry?.action==='edit'?{...item,metadata:entry.metadata,original:entry.original,english:entry.english}:item;
@@ -127,12 +134,15 @@ export class CatalogEdits{
   // Record an edit. The source files are not changed.
   async save(input){
     const current=await this.store.load(input.id);
-    if(current.state!==input.state)throw Error('The source files changed since this item was opened. Reload before saving; nothing was recorded.');
+    if(current.state!==input.state)throw Error(`${this.store.published?'The published catalog in this folder':'The source files'} changed since this item was opened. Reload before saving; nothing was recorded.`);
     checkItemInput(input,current.fields,current.id);
     const changed=describeChanges(current,input);
-    if(!changed.length){await this.pending.remove(current.id);return {...this.view(current,null),note:'This matches the source files; nothing is pending for this item.'};}
+    if(!changed.length){await this.pending.remove(current.id);return {...this.view(current,null),note:`This matches the ${this.store.published?'published catalog':'source files'}; nothing is pending for this item.`};}
     const unchanged=languages.filter(([language])=>(input[language]??null)===(current[language]??null)).map(([language])=>language);
-    const entry={action:'edit',savedAt:new Date().toISOString(),state:current.state,fields:current.fields,metadata:input.metadata,original:input.original,english:input.english,changed,unchanged};
+    // Proposals from the website that this edit takes up, with those of the
+    // edit it replaces.
+    const proposals=[...new Set([...((await this.pending.get(current.id))?.proposals||[]),...(Array.isArray(input.proposals)?input.proposals:[])])].filter(file=>typeof file==='string'&&proposalFile.test(file));
+    const entry={action:'edit',savedAt:new Date().toISOString(),state:current.state,fields:current.fields,metadata:input.metadata,original:input.original,english:input.english,changed,unchanged,...proposals.length&&{proposals},...this.base};
     await this.pending.set(current.id,entry);
     return this.view(current,entry);
   }
@@ -156,13 +166,13 @@ export class CatalogEdits{
   async markDeletion(id){
     if(!validId(id))throw Error('Enter an exact catalog ID, without a file extension.');
     let current=null;try{current=await this.store.load(id);}catch(error){if(!/^No source item/.test(error.message))throw error;}
-    const entry={action:'delete',savedAt:new Date().toISOString(),state:current?.state??null};
+    const entry={action:'delete',savedAt:new Date().toISOString(),state:current?.state??null,...this.base};
     await this.pending.set(id,entry);
     return current?this.view(current,entry):{id,pending:pendingView(entry)};
   }
   async list(){
     const data=await this.pending.read();
-    return {file:this.pending.file,pullRequest:data.pullRequest||null,items:Object.entries(data.items).map(([id,entry])=>({id,...pendingView(entry)}))};
+    return {file:this.pending.file,...this.base,pullRequest:data.pullRequest||null,items:Object.entries(data.items).map(([id,entry])=>({id,...pendingView(entry)}))};
   }
 }
 

@@ -45,6 +45,12 @@ export const withoutVisitorCount = '// The website counts its weekly visitors he
 // The website's count is the link to a graph of every week's counts. Nothing
 // in the app leads to that page, so it is left out with its script and styles.
 export const visitorGraphFiles = ['visitors.html', 'visitor-graph.mjs', 'visitors.css'];
+// Catalog view's footer on the website links to Propose a correction, a page
+// that reads the source text from GitHub and sends its reader there. The app
+// works without a connection, so the page is left out with its scripts and
+// styles, and the link is taken out of Catalog view.
+export const proposalPageFiles = ['propose.html', 'propose.mjs', 'propose.css', 'proposal.mjs', 'tar-reader.mjs'];
+export const proposalLink = /<a id="footer-propose"[^>]*>[^<]*<\/a>/;
 
 export async function packageWebsite({site, audit, pdfs, output, bibliography, expectedCommit}) {
   for (const value of [site, audit, output]) assert(value, 'site, audit and output are required');
@@ -83,10 +89,11 @@ export async function packageWebsite({site, audit, pdfs, output, bibliography, e
   // Copy exactly the allowlisted public artifact; never copy raw inputs or the dist audit exports.
   await parallelFiles(inventory, async entry => {
     const bytes = await verifiedFile(site, entry);
-    if (visitorGraphFiles.includes(entry.path)) return;
+    if (visitorGraphFiles.includes(entry.path) || proposalPageFiles.includes(entry.path)) return;
     let packaged = bytes;
     if (entry.path === 'pdf-hosting.json') packaged = Buffer.from('{"url":"","repository":""}\n');
     if (entry.path === visitorCountModule) packaged = Buffer.from(withoutVisitorCount);
+    if (entry.path === 'index.html') packaged = Buffer.from(bytes.toString('utf8').replace(proposalLink, ''));
     if (bibliography && entry.path.endsWith('.html')) {
       packaged = Buffer.from(bytes.toString('utf8').replaceAll(/https:\/\/github\.com\/(?:portlandiator|loomofreality)\/PI_browser\/raw\/refs\/heads\/main\/docs\/Bibliography(?:%2C|,)\s?(?:%20| )Source(?:%20| )Codes(?:%20| )and(?:%20| )Subject(?:%20| )Schema\.pdf/g, '/PI_browser/bibliography.pdf'));
     }
