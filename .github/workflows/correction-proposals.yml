@@ -8,11 +8,21 @@ name: Correction proposals
 # told. The steps are scripts/correction-proposals.mjs.
 #
 # Only the two scripts are checked out, always from the default branch: no
-# file of a pull request and nothing a proposer wrote is ever run.
+# script of a pull request and nothing a proposer wrote is ever run.
+#
+# The closing of a pull request is heard with pull_request, not
+# pull_request_target: since 2 December 2026 GitHub blocks pull_request_target
+# in public repositories unless a policy allows it, and every such run ended
+# as a startup failure. With pull_request GitHub takes this file from the pull
+# request's side (its branch merged with the default branch), not from the
+# default branch alone. A proposal's branch is made by this workflow from the
+# default branch with one data file added, and only people who may write to
+# the repository can change it. A pull request from a fork is passed over,
+# and GitHub gives a fork's run a read-only token whatever its file says.
 on:
   issues:
     types: [opened]
-  pull_request_target:
+  pull_request:
     types: [closed]
 permissions:
   contents: write
@@ -20,7 +30,7 @@ permissions:
   pull-requests: write
 jobs:
   proposal:
-    if: github.event_name == 'issues' || startsWith(github.event.pull_request.head.ref, 'proposals/issue-')
+    if: github.event_name == 'issues' || (startsWith(github.event.pull_request.head.ref, 'proposals/issue-') && github.event.pull_request.head.repo.full_name == github.repository)
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
