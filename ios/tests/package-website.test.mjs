@@ -95,11 +95,14 @@ test('leaves the website\'s Propose a correction page out of the app, with the l
   const inventory=JSON.parse(gunzipSync(await fs.readFile(path.join(args.audit,'files.json.gz'))));
   const add=async(name,value)=>{const bytes=Buffer.from(value);await fs.writeFile(path.join(args.site,name),bytes);const entry={path:name,bytes:bytes.length,sha256:sha(bytes)};const at=inventory.findIndex(file=>file.path===name);if(at<0)inventory.push(entry);else inventory[at]=entry;};
   for(const file of proposalPageFiles)await add(file,await fs.readFile(new URL('../../src/'+file,import.meta.url)));
-  await add('index.html','<h1>Collection</h1>'+footer);
+  // A real release also bundles the bibliography, whose link every page is given anew.
+  const online='<a href="https://github.com/portlandiator/PI_browser/raw/refs/heads/main/docs/Bibliography%2C%20Source%20Codes%20and%20Subject%20Schema.pdf">Bibliography</a>';
+  await add('index.html','<h1>Collection</h1>'+online+footer);
+  const bibliography=path.join(path.dirname(args.site),'bibliography.pdf');await fs.writeFile(bibliography,'%PDF-1.7\nbibliography');
   const encoded=gzipSync(JSON.stringify(inventory));await fs.writeFile(path.join(args.audit,'files.json.gz'),encoded);
   const summary=JSON.parse(await fs.readFile(path.join(args.audit,'summary.json'),'utf8'));
   await fs.writeFile(path.join(args.audit,'summary.json'),JSON.stringify({...summary,manifestSha256:sha(encoded),publicBytes:inventory.reduce((n,x)=>n+x.bytes,0)}));
-  await packageWebsite(args);
+  await packageWebsite({...args,bibliography});
   const listed=JSON.parse(await fs.readFile(path.join(args.output,'offline-files.json'),'utf8')).files.map(file=>file.path);
   for(const file of proposalPageFiles){
     await assert.rejects(fs.access(path.join(args.output,file)),{code:'ENOENT'},file);
@@ -107,7 +110,10 @@ test('leaves the website\'s Propose a correction page out of the app, with the l
   }
   // Catalog view keeps its footer, without the link; nothing packaged leads to the page.
   const packaged=await fs.readFile(path.join(args.output,'index.html'),'utf8');
-  assert.equal(packaged,'<h1>Collection</h1>'+footer.replace(proposalLink,''));
+  // Both changes hold together: the first release with the page kept the link, because the
+  // bibliography's link was rewritten in the published page and not in the one without it.
+  assert.equal(packaged,'<h1>Collection</h1><a href="/PI_browser/bibliography.pdf">Bibliography</a>'+footer.replace(proposalLink,''));
+  assert.doesNotMatch(packaged,/footer-propose/);
   assert.match(packaged,/<span data-visitor-count>Partial Inventory browser<\/span><button class="text-button" id="footer-about">/);
   for(const file of await fs.readdir(args.output,{recursive:true})){
     if(/\.(?:html|js|mjs|css)$/.test(file))assert.doesNotMatch(await fs.readFile(path.join(args.output,file),'utf8'),/propose\.html|propose\.mjs|proposal\.mjs/,file);

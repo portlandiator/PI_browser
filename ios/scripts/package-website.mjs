@@ -94,8 +94,10 @@ export async function packageWebsite({site, audit, pdfs, output, bibliography, e
     if (entry.path === 'pdf-hosting.json') packaged = Buffer.from('{"url":"","repository":""}\n');
     if (entry.path === visitorCountModule) packaged = Buffer.from(withoutVisitorCount);
     if (entry.path === 'index.html') packaged = Buffer.from(bytes.toString('utf8').replace(proposalLink, ''));
+    // Applied to what the lines above made of the page: with a bundled bibliography,
+    // starting again from the published bytes put the Propose a correction link back.
     if (bibliography && entry.path.endsWith('.html')) {
-      packaged = Buffer.from(bytes.toString('utf8').replaceAll(/https:\/\/github\.com\/(?:portlandiator|loomofreality)\/PI_browser\/raw\/refs\/heads\/main\/docs\/Bibliography(?:%2C|,)\s?(?:%20| )Source(?:%20| )Codes(?:%20| )and(?:%20| )Subject(?:%20| )Schema\.pdf/g, '/PI_browser/bibliography.pdf'));
+      packaged = Buffer.from(packaged.toString('utf8').replaceAll(/https:\/\/github\.com\/(?:portlandiator|loomofreality)\/PI_browser\/raw\/refs\/heads\/main\/docs\/Bibliography(?:%2C|,)\s?(?:%20| )Source(?:%20| )Codes(?:%20| )and(?:%20| )Subject(?:%20| )Schema\.pdf/g, '/PI_browser/bibliography.pdf'));
     }
     await write(entry.path, packaged);
   });

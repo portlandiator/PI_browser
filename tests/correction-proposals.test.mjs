@@ -173,11 +173,15 @@ test('the request to GitHub carries the token and reports a refusal',async()=>{
 
 test('the workflow runs only the repository\'s own scripts',async()=>{
   const workflow=readFileSync(path.join(root,'.github/workflows/correction-proposals.yml'),'utf8').replaceAll('\r\n','\n');
-  assert.match(workflow,/\non:\n  issues:\n    types: \[opened\]\n  pull_request_target:\n    types: \[closed\]\npermissions:\n  contents: write\n  issues: write\n  pull-requests: write\n/);
+  assert.match(workflow,/\non:\n  issues:\n    types: \[opened\]\n  pull_request:\n    types: \[closed\]\npermissions:\n  contents: write\n  issues: write\n  pull-requests: write\n/);
+  // GitHub blocks pull_request_target in public repositories (2 December 2026): a workflow that
+  // listens for it never starts. The word may stand in the file's explanation, never as a trigger.
+  assert.doesNotMatch(workflow.split('\n').filter(line=>!line.trim().startsWith('#')).join('\n'),/pull_request_target/);
   // The checkout is the default branch, never a pull request's, and holds what the script imports.
   assert.match(workflow,/\n          ref: \$\{\{ github\.event\.repository\.default_branch \}\}\n/);
-  assert.doesNotMatch(workflow,/head\.sha|head_ref|pull_request\.head\.repo|secrets\./);
-  assert.match(workflow,/\n    if: github\.event_name == 'issues' \|\| startsWith\(github\.event\.pull_request\.head\.ref, 'proposals\/issue-'\)\n/);
+  assert.doesNotMatch(workflow,/head\.sha|head_ref|secrets\./);
+  // Only a pull request of a proposal's branch in this repository is heard; a fork's is passed over.
+  assert.match(workflow,/\n    if: github\.event_name == 'issues' \|\| \(startsWith\(github\.event\.pull_request\.head\.ref, 'proposals\/issue-'\) && github\.event\.pull_request\.head\.repo\.full_name == github\.repository\)\n/);
   const needed=await codeDependencies(root,['scripts/correction-proposals.mjs']);
   assert.deepEqual(needed,['scripts/correction-proposals.mjs','src/proposal.mjs']);
   const listed=workflow.slice(workflow.indexOf('sparse-checkout: |')).split('\n').slice(1).map(line=>line.trim()).filter(line=>/\.mjs$/.test(line));

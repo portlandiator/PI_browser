@@ -6,7 +6,7 @@ import path from 'node:path';
 import {csvText} from '../scripts/item-store.mjs';
 import {CatalogEdits} from '../scripts/catalog-edits.mjs';
 import {startEditor} from '../scripts/edit-item-server.mjs';
-import {listProposals,proposalList,reviewProposal,pastedProposal,proposalCredits,proposalPath,proposalFolder} from '../scripts/catalog-proposals.mjs';
+import {listProposals,proposalList,takeUpProposals,takeUpReport,reviewProposal,pastedProposal,proposalCredits,proposalPath,proposalFolder} from '../scripts/catalog-proposals.mjs';
 import {openProposals} from '../scripts/publish-changes.mjs';
 import {tool,run} from '../scripts/publish-tools.mjs';
 import {makeProposal,packProposal,mailText,normalizeText} from '../src/proposal.mjs';
@@ -141,6 +141,99 @@ test('publishing a correction removes the proposals it took up',async()=>{
   const publisher=await fs.readFile(new URL('../scripts/publish-editorial-decisions.mjs',import.meta.url),'utf8');
   assert.match(publisher,/const credits=await proposalCredits\(files,entries,catalog\.edits\.map\(e=>e\.id\)\);\n    for\(const file of credits\.files\)catalog\.blobs\.set\(file,null\);/);
   assert.match(publisher,/catalogBody\(catalog\):'',credits\.text,/);
+});
+
+test('the publisher takes up accepted proposals that fit, as the editor would save them',async t=>{
+  const root=await fixture(t),pendingPath=path.join(root,'Downloads/subject-edits.json');
+  const first='proposals/catalog/AB00001-issue-41.json',second='proposals/catalog/AB00001-issue-43.json';
+  await write(root,'AB00001-issue-41.json',accepted(proposed(),41));
+  // The same correction sent a second time, and a file that cannot be read.
+  await write(root,'AB00001-issue-43.json',accepted(proposed({note:'Sent\u001b[2J twice.\nSorry.'}),43,'other'));
+  await write(root,'AB00002-issue-40.json','{"not":"a proposal"}');
+  const edits=new CatalogEdits(root,{file:pendingPath}),found=await listProposals(root);
+  // A dry run names them and saves nothing.
+  const tried=await takeUpProposals(edits,found,{record:false});
+  assert.deepEqual(tried.taken.map(p=>[p.file,p.already]),[[first,false],[second,false]]);assert.deepEqual(tried.left,[]);
+  assert.deepEqual(Object.keys((await edits.pending.read()).items),[]);
+  assert.match(takeUpReport(tried,{record:false})[0],/which would be taken up as pending edits \(2\):$/);
+  const done=await takeUpProposals(edits,found);
+  assert.deepEqual(done.taken.map(p=>[p.file,p.id,p.by,p.issue,p.already]),[[first,'AB00001','visitor',41,false],[second,'AB00001','other',43,true]]);
+  assert.deepEqual(done.left,[]);
+  // One pending edit, the one Review and Save as pending edit make, naming both files.
+  const entry=(await edits.pending.read()).items.AB00001;
+  assert.deepEqual([entry.action,entry.changed,entry.proposals,entry.unchanged],['edit',['Title','English translation changed'],[first,second],['original']]);
+  assert.equal(entry.metadata.Title,'New title');assert.equal(entry.english,normalizeText(english).replace('teh','the'));
+  assert.equal(entry.state,(await edits.store.load('AB00001')).state);
+  assert.deepEqual(takeUpReport(done),[
+    'Proposed corrections accepted on GitHub, taken up as pending edits (2):',
+    '  AB00001, proposed by @visitor in #41: Title; English translation (1 place)',
+    '    Reason given: Compared with the printed volume.',
+    '  AB00001, proposed by @other in #43: Title; English translation (1 place) (the pending edit of this item already holds it)',
+    // A proposer's words reach the editor's window without control characters.
+    '    Reason given: Sent [2J twice. Sorry.',
+  ]);
+  // Run again, nothing is taken twice; the source files were never touched.
+  assert.deepEqual(await takeUpProposals(edits,found),{taken:[],left:[]});assert.deepEqual(takeUpReport({taken:[],left:[]}),[]);
+  assert.equal(await fs.readFile(path.join(root,'translated_texts - copy/AB00001.txt'),'utf8'),english);
+  // The editor's own pending edit of the item is kept: the proposal goes on top of it.
+  await edits.discard('AB00001');
+  const own=await edits.load('AB00001');
+  await edits.save({id:'AB00001',state:own.state,metadata:{...own.metadata,Date:'1905'},original:own.original,english:own.english});
+  await takeUpProposals(edits,{items:found.items.filter(item=>item.file===first)});
+  const both=(await edits.pending.read()).items.AB00001;
+  assert.deepEqual([both.changed,both.proposals],[['Title','Date','English translation changed'],[first]]);
+});
+
+test('a proposal that does not fit, or meets more than a saved edit, is left for the editor',async t=>{
+  const root=await fixture(t),pendingPath=path.join(root,'Downloads/subject-edits.json');
+  const edits=new CatalogEdits(root,{file:pendingPath});
+  const file=n=>`proposals/catalog/AB00001-issue-${n}.json`,item=n=>({items:[{file:file(n),proposal:JSON.parse(accepted(proposed(),n))}]});
+  const reason=async(n=41)=>{const {taken,left}=await takeUpProposals(edits,item(n));assert.deepEqual(taken,[]);return left[0].reason;};
+  const source=path.join(root,'translated_texts - copy/AB00001.txt');
+  // The wording it corrects has changed meanwhile: one place cannot be found.
+  await fs.writeFile(source,english.replace('with teh typo, and more words','rewritten since'));
+  assert.match(await reason(),/^English translation, paragraph 2: the place was not found/);
+  assert.deepEqual(Object.keys((await edits.pending.read()).items),[]);
+  // The source folders already read as proposed: nothing to publish, the file is the editor's to delete.
+  await fs.writeFile(source,english.replace('teh','the'));
+  const rows=[{PIN:'AB00001',Title:'New title',Date:'1904',Manuscripts:'',Publications:''},{PIN:'AB00002',Title:'Other',Date:'',Manuscripts:'',Publications:''}];
+  await fs.writeFile(path.join(root,'metadata - copy/items.csv'),csvText(rows,Object.keys(rows[0])));
+  assert.match(await reason(),/already reads this way.*delete the file on GitHub/);
+  // An item marked for deletion stays marked.
+  await fs.writeFile(source,english);rows[0].Title='Old title';
+  await fs.writeFile(path.join(root,'metadata - copy/items.csv'),csvText(rows,Object.keys(rows[0])));
+  await edits.markDeletion('AB00001');
+  assert.equal(await reason(),'the item is marked for deletion');
+  assert.equal((await edits.pending.read()).items.AB00001.action,'delete');
+  // So does an edit whose publication is under way, or one saved from a published copy.
+  for(const extra of [{publishedIn:{number:7}},{applied:{at:'2026-12-10T00:00:00Z'}},{base:'published'}]){
+    await edits.discard('AB00001');
+    const own=await edits.load('AB00001');
+    await edits.save({id:'AB00001',state:own.state,metadata:{...own.metadata,Date:'1905'},original:own.original,english:own.english});
+    await edits.pending.update(data=>{Object.assign(data.items.AB00001,extra);});
+    assert.match(await reason(),/pending edit that is being published or was saved elsewhere/);
+    assert.equal((await edits.pending.read()).items.AB00001.proposals,undefined);
+  }
+  // An item that is not in the source folders at all.
+  const gone={items:[{file:'proposals/catalog/AB00009-issue-50.json',proposal:{...JSON.parse(accepted(proposed(),50)),id:'AB00009'}}]};
+  const {left}=await takeUpProposals(edits,gone);
+  assert.match(left[0].reason,/No source item has that exact ID/);
+  assert.deepEqual(takeUpReport({taken:[],left}),[
+    'Proposed corrections accepted on GitHub that are left for Edit-Catalog-Item.cmd (1; click Review under "Proposed corrections" there):',
+    '  AB00009, proposed by @visitor in #50: Title; English translation (1 place) — No source item has that exact ID. IDs are case-sensitive.',
+  ]);
+});
+
+test('the publisher takes proposals up before it looks for anything to publish, and only with source folders',async()=>{
+  const publisher=await fs.readFile(new URL('../scripts/publish-editorial-decisions.mjs',import.meta.url),'utf8');
+  const taking=publisher.indexOf("proposed=await takeUpProposals(new CatalogEdits(projectRoot),await listProposals(projectRoot,{git,fetch:false}).catch(()=>({items:[]})),{record:!dry});");
+  assert.ok(taking>0);
+  // After this folder is up to date and the pending edits are read; before the question whether anything is pending.
+  assert.ok(publisher.indexOf('prepareRepository(projectRoot,[target])')<taking&&taking<publisher.indexOf('if(!exports.length&&!ids.length){'));
+  assert.ok(publisher.lastIndexOf("if(await catalogSource(projectRoot)==='folders'){",taking)>publisher.indexOf('let waiting=(await pending.read()).items;'));
+  assert.match(publisher,/if\(proposed\.taken\.length&&!dry\)\{waiting=\(await pending\.read\(\)\)\.items;ids=Object\.keys\(waiting\);\}/);
+  // Declining the publication says what stays saved.
+  assert.match(publisher,/proposed\.taken\.length\?'Cancelled\. No pull request was opened\. The proposed corrections taken up above stay saved as pending edits/);
 });
 
 test('a pull request from someone\'s fork never counts as a tool\'s own',{skip:process.platform==='win32'},async t=>{
