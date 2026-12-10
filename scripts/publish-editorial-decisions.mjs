@@ -6,9 +6,11 @@
 // export wins where both have an entry, and nothing published is lost);
 // passages added on the Review quoted passages page become editorial
 // selections (data/subject-additions.json) with confirmed decisions; the
-// catalog edits are applied to the published source archive. Everything is
-// shown as a summary, then proposed as a pull request; merging it publishes
-// them, after GitHub has built and tested the result.
+// catalog edits are applied to the published source archive. Corrections
+// proposed on the website and accepted on GitHub are taken up first, as
+// pending edits (takeUpProposals). Everything is shown as a summary, then
+// proposed as a pull request; merging it publishes them, after GitHub has
+// built and tested the result.
 //
 //   node scripts/publish-editorial-decisions.mjs [EXPORTED-FILE] [--yes] [--dry-run]
 // Reads Downloads/subject-edits.json plus the newest separate browser export.
@@ -26,11 +28,11 @@ import {prepareRepository,publishChanges,requireNoOpenProposals,githubAccount} f
 import {tool,withLock,jobFolder} from './publish-tools.mjs';
 import {githubTarget} from './github-target.mjs';
 import {liveSite} from './catalog-deletion.mjs';
-import {PendingCatalogEdits,publishedFiles,prepareCatalogProposal,catalogBody,conflictingEntries,applyLocally,settlePullRequest,withStage} from './catalog-edits.mjs';
+import {PendingCatalogEdits,CatalogEdits,publishedFiles,prepareCatalogProposal,catalogBody,conflictingEntries,applyLocally,settlePullRequest,withStage} from './catalog-edits.mjs';
 import {editorialExports} from './editorial-exports.mjs';
 import {additionsFile,planAdditions,subjectTable,additionsBody} from './subject-additions.mjs';
 import {catalogSource} from './published-catalog.mjs';
-import {proposalCredits} from './catalog-proposals.mjs';
+import {proposalCredits,listProposals,takeUpProposals,takeUpReport} from './catalog-proposals.mjs';
 
 const projectRoot=path.resolve(path.dirname(fileURLToPath(import.meta.url)),'..');
 const target='data/subject-edits.json';
@@ -198,13 +200,26 @@ async function main(args){
   let waiting=(await pending.read()).items;
   let ids=Object.keys(waiting);
   console.log(ids.length?`Pending catalog edits (${pending.file}): ${ids.join(', ')}`:'No catalog edits are pending (Edit-Catalog-Item.cmd lists them; an edit is pending once it is saved there).');
+  // Proposals from the website that were accepted on GitHub (their pull
+  // request merged): merging publishes nothing, so those that fit their item
+  // are taken up here as pending edits and go out with this publication. The
+  // source folders are needed for that, as for every catalog edit.
+  let proposed={taken:[],left:[]};
+  if(await catalogSource(projectRoot)==='folders'){
+    proposed=await takeUpProposals(new CatalogEdits(projectRoot),await listProposals(projectRoot,{git,fetch:false}).catch(()=>({items:[]})),{record:!dry});
+    for(const line of takeUpReport(proposed,{record:!dry}))console.log(line);
+    if(proposed.taken.length&&!dry){waiting=(await pending.read()).items;ids=Object.keys(waiting);}
+  }
   const setAside=await unpublishableHere(projectRoot,ids,pending.file);
   if(setAside){
     if(!exports.length)throw Error(setAside);
     console.log(setAside+' Exported subject decisions, if any, are published without them.');
     waiting={};ids=[];
   }
-  if(!exports.length&&!ids.length)throw Error('Nothing to publish: no catalog edits are pending (save them with Edit-Catalog-Item.cmd) and no exported subject-edits.json was found in Downloads (use "Export decisions" on a review page, or drag the file onto this tool).');
+  if(!exports.length&&!ids.length){
+    if(dry&&proposed.taken.length){console.log('\nDry run: nothing was changed. Without --dry-run these proposals are taken up and published.');return;}
+    throw Error(proposed.left.length?'Nothing to publish yet: the proposed corrections named above have to be reviewed and saved in Edit-Catalog-Item.cmd first.':'Nothing to publish: no catalog edits are pending (save them with Edit-Catalog-Item.cmd), no proposed correction accepted on GitHub is waiting, and no exported subject-edits.json was found in Downloads (use "Export decisions" on a review page, or drag the file onto this tool).');
+  }
   return withStage(async stage=>{
     const conflicts=await conflictingEntries(projectRoot,waiting);
     const entries=Object.fromEntries(Object.entries(waiting).filter(([id])=>!conflicts.some(c=>c.id===id)));
@@ -275,7 +290,7 @@ async function main(args){
     if(!yes){
       const prompt=readline.createInterface({input:process.stdin,output:process.stdout});
       const answer=await prompt.question('\nOpen a pull request with these changes? Type Y and press Enter: ');prompt.close();
-      if(!/^y(es)?$/i.test(answer.trim())){console.log('Cancelled. Nothing was changed.');return;}
+      if(!/^y(es)?$/i.test(answer.trim())){console.log(proposed.taken.length?'Cancelled. No pull request was opened. The proposed corrections taken up above stay saved as pending edits: Edit-Catalog-Item.cmd lists them and can change or discard them.':'Cancelled. Nothing was changed.');return;}
     }
     const added=additions?.added.length||0;
     const {title,kind}=publicationTitle({corrections:catalog.edits.length,deletions:catalog.deletions.filter(d=>d.archived).length,additions:added,decisions:(decisions?.total||0)-added});

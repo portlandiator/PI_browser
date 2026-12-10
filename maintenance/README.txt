@@ -77,14 +77,19 @@ Edit-Catalog-Item.cmd
   editor, where a visitor corrects an item and sends the correction.
   - With a GitHub account the proposal arrives as an issue, and GitHub opens
     a pull request for it within a minute ("Correction proposal for <ID>").
-    Its description shows every change. Merge it to accept the proposal for
-    editing; close it without merging to decline. Merging publishes nothing
-    and starts no rebuild: it only adds a small file under proposals\catalog.
+    Its description shows every change. Merge it to accept the proposal;
+    close it without merging to decline. Merging publishes nothing and
+    starts no rebuild: it only adds a small file under proposals\catalog.
+    To publish what you accepted, run Publish-Editorial-Decisions.cmd: it
+    takes up every accepted proposal that still fits its item, names it in
+    its summary and publishes it after you type Y.
     Each account can send three proposals in 24 hours; a fourth is closed
     with an explanation.
   - Without an account the proposal comes by e-mail to the address on the
     website's support page.
-  The editor lists the accepted proposals under "Proposed corrections" near
+  To check or adjust a proposal before it is published, and for one that
+  Publish-Editorial-Decisions.cmd says no longer fits its item, use this
+  editor: it lists the accepted proposals under "Proposed corrections" near
   the top of the page. Click Review: the item opens with the proposal filled
   in, and a yellow note says what was filled in, what the item already had,
   and what could not be placed because the text has changed since. For a
@@ -103,7 +108,14 @@ Edit-Catalog-Item.cmd
 Publish-Editorial-Decisions.cmd
   Publishes, as one pull request, the pending catalog edits and deletions
   and (if one is found) a subject-edits.json exported from the review pages
-  (see SUBJECTS below). It compares the edits with the published catalog,
+  (see SUBJECTS below). Corrections proposed on the website that you
+  accepted by merging their pull requests are taken up first: each that
+  still fits its item becomes a pending edit (as Review and Save as pending
+  edit in the editor would make it) and is named with its proposer and
+  reason; one that does not fit is named with the reason and left for
+  Edit-Catalog-Item.cmd. If you then do not type Y, the edits taken up stay
+  pending and can be changed or discarded in the editor.
+  It compares the edits with the published catalog,
   shows what changes, and opens the pull request after you type Y. Only the
   pieces of the source archive and the data files that change are uploaded;
   no copy of the repository, no volume PDF and no local rebuild is involved,

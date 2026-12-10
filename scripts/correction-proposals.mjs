@@ -106,7 +106,7 @@ export async function handleIssue({issue,repository,request,now=Date.now(),defau
   await tolerate([422],()=>request('POST','/git/refs',{ref:'refs/heads/'+branch,sha:base}));
   await tolerate([409,422],()=>request('PUT',`/contents/${file}`,{message:`Add the correction proposal for ${proposal.id} (#${number})`,content:Buffer.from(JSON.stringify(record,null,2)+'\n','utf8').toString('base64'),branch}));
   const summary=proposalMarkdown(proposal,{site}),title=`${proposalTitle(proposal)} (#${number})`;
-  const body=`${summary}\n\nProposed by @${author} in #${number} with the site’s Propose a correction page.\n\n**Merging accepts the proposal.** It then waits in Edit-Catalog-Item.cmd under “Proposed corrections”, and the editor’s next catalog publication carries it and removes \`${file}\` again. Closing this pull request without merging declines the proposal.\n\nCloses #${number}.`;
+  const body=`${summary}\n\nProposed by @${author} in #${number} with the site’s Propose a correction page.\n\n**Merging accepts the proposal.** That publishes nothing by itself: the editor’s next run of Publish-Editorial-Decisions.cmd takes the proposal up when it still fits the item (otherwise it waits in Edit-Catalog-Item.cmd under “Proposed corrections”), publishes the correction and removes \`${file}\` again. Closing this pull request without merging declines the proposal.\n\nCloses #${number}.`;
   let pull;
   try{pull=await request('POST','/pulls',{title,head:branch,base:defaultBranch,body});}
   catch(error){
