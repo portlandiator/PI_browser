@@ -45,9 +45,33 @@ textarea{background:var(--white);color:var(--ink);border:1px solid var(--control
 :root[data-theme=dark]{--subject-d32b1e:#F16B60;--subject-ffc000:#FFC000;--subject-7e1510:#C7807C;--subject-7f7e80:#A3A2A4;--subject-cc9900:#CC9900;--subject-702c8c:#B98BCC;--subject-ba1c30:#E86373;--subject-ed7d31:#ED7D31;--subject-cc0099:#E75BC4;--subject-000000:#C9CECA;--subject-4277b6:#78A1D2;--subject-00b050:#00B050;--subject-cccc00:#CCCC00;--subject-538135:#88AE68;--subject-2b3514:#97A66A;--subject-91218c:#C877C3;--subject-00b0f0:#00B0F0;--subject-2f5496:#7295D2}
 @media print{.subject-label{color:#000!important}.subject-graph text{fill:#000!important}}
 /* Reading-room banner beneath the masthead of Catalog, Volume and Subject views: full width (the absolute box spans the viewport), behind the introduction and search, fading into the page at its left and bottom; the picture keeps its lower part (table, lamp, open book, plants, shelves and window light) and crops the top of the room so the banner stays short. The lamp and open book end --room-clear below the masthead; the introduction reaches that far so no control covers them, and the totals keep to the top, above the lamp. */
-.reading-room{--room-clear:max(15vw,190px);isolation:isolate;display:flow-root}.reading-room:before{content:'';position:absolute;z-index:-1;left:0;right:0;height:max(15vw,200px);background:linear-gradient(to bottom,transparent 88%,var(--paper)),linear-gradient(to right,var(--paper),transparent 35%),url(reading-room-day.webp) 76% bottom/cover no-repeat;pointer-events:none}
-:root[data-theme=dark] .reading-room:before{background-image:linear-gradient(to bottom,transparent 88%,var(--paper)),linear-gradient(to right,var(--paper),transparent 35%),url(reading-room-night.webp)}
+.reading-room{--room-clear:max(15vw,190px);isolation:isolate;display:flow-root}.reading-room:before{content:'';position:absolute;z-index:-1;left:0;right:0;height:max(15vw,200px);background-position:76% bottom;background-size:cover;background-repeat:no-repeat;pointer-events:none}
+.reading-room{--room-image:url(reading-room-day.webp);--fade-start:color-mix(in srgb,var(--paper) 98%,transparent);--fade-middle:color-mix(in srgb,var(--paper) 77%,transparent)}
+:root[data-theme=dark] .reading-room{--room-image:url(reading-room-night.webp)}
 .reading-room .collection-intro{min-height:calc(var(--room-clear) - 78px);text-shadow:0 0 12px var(--paper),0 0 3px var(--paper)}.reading-room :is(.catalog-totals,.subject-totals,.volume-totals){align-self:flex-start}.reading-room .search-box{background:color-mix(in srgb,var(--white) 85%,transparent);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
 @media(max-width:700px){.reading-room .collection-intro{min-height:calc(var(--room-clear) - 56px)}}
 .reading-room:has(>#collection[hidden]):before,.subject-print-view .reading-room:before{display:none}
 @media print{.reading-room:before{display:none}}
+
+@media screen {
+  .reading-room:before{
+    background-image:linear-gradient(to bottom,transparent 83%,var(--paper)),
+      linear-gradient(100deg,var(--fade-start),var(--fade-middle) 21%,transparent 49%),var(--room-image)
+  }
+  .reading-room :is(.catalog-totals,.subject-totals,.volume-totals){
+    background:color-mix(in srgb,var(--paper) 83%,transparent);
+    box-shadow:0 0 15px 8px color-mix(in srgb,var(--paper) 66%,transparent);
+    border-radius:6px;gap:28px
+  }
+  .reading-room .collection-stat span{font-size:14px;color:var(--ink);line-height:1.25}
+  .reading-room .collection-intro p{font-size:16px;line-height:1.4;color:var(--ink)}
+  .reading-room .collection-intro .eyebrow{font-size:11px}
+}
+@media screen and (max-width:700px){
+  .reading-room:before{
+    background-image:linear-gradient(to bottom,transparent 84%,var(--paper)),
+      linear-gradient(100deg,var(--fade-start) 0%,var(--fade-middle) 46%,transparent 93%),var(--room-image)
+  }
+  .reading-room .collection-intro .eyebrow{font-size:10px;letter-spacing:1px}
+  .reading-room .collection-intro p{font-size:14px;line-height:1.45}
+}

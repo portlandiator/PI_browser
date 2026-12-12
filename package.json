@@ -9,6 +9,7 @@
     "build": "node scripts/build.mjs",
     "dev": "node scripts/serve.mjs",
     "preview": "node scripts/serve.mjs",
+    "pretest": "node scripts/check-collection.mjs",
     "test": "node --test tests/*.test.mjs"
   }
 }

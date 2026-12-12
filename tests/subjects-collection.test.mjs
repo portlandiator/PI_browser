@@ -42,3 +42,8 @@ test('public extract archive physically excludes every deleted row',async()=>{
   const seen=new Set();
   for(const s of archive.selections){assert.ok(!excluded.has(s.id));assert.ok(!seen.has(s.id));seen.add(s.id);}
 });
+
+test('the browser directory preserves every subject, connection and public total',async()=>{
+  const {subjects,edges,report:{selections,publicSelections,passages}}=await load('subjects/index.json.gz');
+  assert.deepEqual(await load('subjects/index-public.json.gz'),{subjects,edges,report:{selections,publicSelections,passages}});
+});

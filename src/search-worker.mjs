@@ -8,7 +8,12 @@ let catalogPromise;
 let datasetBase;
 let schemaPromise,baseCache;
 const columns=new Map();
-const shards=new Map();
+const wordsCache=new Map(),boundaryCache=new Map();
+const dateOrder=new Intl.Collator(undefined,{numeric:true});
+let activeKey,latestSearch;
+const keyFor=data=>JSON.stringify([data.query||'',data.language||'both']);
+const superseded=Symbol('superseded search');
+function verifyCurrent(key){if(activeKey!==undefined&&activeKey!==key)throw superseded;}
 const getCatalog=()=>catalogPromise??=loadCompressed(new URL('catalog.json.gz',datasetBase)).then(rows=>rows.map((row,doc)=>({...row,doc}))).catch(error=>{catalogPromise=null;throw error;});
 const getSchema=()=>schemaPromise??=fetch(new URL('metadata-schema.json',datasetBase)).then(r=>{if(!r.ok)throw new Error('Metadata fields could not be loaded.');return r.json();}).catch(error=>{schemaPromise=null;throw error;});
 async function getColumn(key){
@@ -17,17 +22,19 @@ async function getColumn(key){
   return columns.get(key);
 }
 async function getShard(language,key){
+  const shards=language==='units'?boundaryCache:wordsCache;
   const cacheKey=`${language}/${key}`;
   if(shards.has(cacheKey)){const value=shards.get(cacheKey);shards.delete(cacheKey);shards.set(cacheKey,value);return value;}
-  const promise=loadCompressed(new URL(`index/${cacheKey}.json.gz`,datasetBase)).catch(error=>{shards.delete(cacheKey);throw error;});
+  const promise=loadCompressed(new URL(`index/${cacheKey}.json.gz`,datasetBase)).catch(error=>{if(shards.get(cacheKey)===promise)shards.delete(cacheKey);throw error;});
   shards.set(cacheKey,promise);
-  if(shards.size>32)shards.delete(shards.keys().next().value);
+  if(shards.size>(language==='units'?256:32))shards.delete(shards.keys().next().value);
   return promise;
 }
-async function searchLanguage(language,groups){
+async function searchLanguage(language,groups,keyOfQuery,matchedUnits){
   const words=[...new Set(groups.flatMap(g=>g.words))],postings=new Map();
   await Promise.all(words.map(async word=>{
     const bucket=await getShard(language,shardKey(word));
+    verifyCurrent(keyOfQuery);
     if(Object.hasOwn(bucket,word)){const bytes=Uint8Array.from(atob(bucket[word]),c=>c.charCodeAt(0));postings.set(word,unpackPosting(bytes));}
   }));
   const candidates=matchPostings(groups,postings);
@@ -39,7 +46,14 @@ async function searchLanguage(language,groups){
   const pending=[...batches];let next=0;
   await Promise.all(Array.from({length:4},async()=>{while(next<pending.length){
     const [key,docs]=pending[next++],units=await getShard('units',key);
-    for(const doc of docs)if(matchingUnits(groups,postings,doc,units[doc]?.[language]).length)matched.add(doc);
+    verifyCurrent(keyOfQuery);
+    for(const doc of docs){
+      const indices=matchingUnits(groups,postings,doc,units[doc]?.[language]);
+      if(!indices.length)continue;
+      matched.add(doc);
+      if(!matchedUnits.has(doc))matchedUnits.set(doc,{});
+      matchedUnits.get(doc)[language]=indices;
+    }
   }}));
   return candidates.filter(doc=>matched.has(doc));
 }
@@ -53,6 +67,7 @@ function allowed(row,filters){
 }
 async function baseResults(query,language){
   const signature=JSON.stringify([query,language]);
+  verifyCurrent(signature);
   if(baseCache?.signature===signature)return baseCache.promise;
   const promise=(async()=>{
     const catalog=await getCatalog();
@@ -62,10 +77,11 @@ async function baseResults(query,language){
     if(!query.trim())return catalog;
     if(query.length>300)throw new Error('Please use a search of 300 characters or fewer.');
     const groups=parseQuery(query),languages=language==='both'?['en','original']:[language];
-    const found=await Promise.all(languages.map(lang=>searchLanguage(lang,groups)));
+    const matchedUnits=new Map();
+    const found=await Promise.all(languages.map(lang=>searchLanguage(lang,groups,signature,matchedUnits)));
     const matches=new Map();found.forEach((list,i)=>list.forEach(doc=>matches.set(doc,[...(matches.get(doc)||[]),languages[i]])));
-    return [...matches].map(([doc,languages])=>({...catalog[doc],matches:languages}));
-  })().catch(error=>{if(baseCache?.signature===signature)baseCache=null;throw error;});
+    return [...matches].map(([doc,languages])=>({...catalog[doc],matches:languages,matchedUnits:matchedUnits.get(doc)}));
+  })().catch(error=>{if(baseCache?.promise===promise)baseCache=null;throw error;});
   baseCache={signature,promise};return promise;
 }
 async function filteredResults(data,exceptField){
@@ -78,6 +94,7 @@ async function filteredResults(data,exceptField){
 const wordCount=value=>{const n=Number(String(value??'').replace(/,/g,''));return Number.isFinite(n)?n:0;};
 self.onmessage=async({data})=>{
   const {type,requestId}=data;
+  if(type==='search'){activeKey=keyFor(data);latestSearch=requestId;}
   try{
     if(type==='init'){datasetBase=new URL(data.dataset,import.meta.url);volumeTitles=data.volumeTitles||{};}
     const catalog=await getCatalog();
@@ -93,10 +110,11 @@ self.onmessage=async({data})=>{
     }
     const {sort='citations',page=1}=data;
     const rows=await filteredResults(data);
+    if(requestId!==latestSearch)return;
     // Word count is a metadata column, loaded only when it is the chosen order: longest first, items without a count last.
     const words=sort==='words'?(await getColumn('word-count')).map(wordCount):null;
-    rows.sort((a,b)=>words?(words[b.doc]-words[a.doc]||a.id.localeCompare(b.id)):sort==='citations'?((b.citationCount??0)-(a.citationCount??0)||a.id.localeCompare(b.id)):sort==='volume'?(Number(a.volume||99999)-Number(b.volume||99999)||a.id.localeCompare(b.id)):sort==='date'?(a.date?b.date?a.date.localeCompare(b.date,undefined,{numeric:true}):-1:b.date?1:a.id.localeCompare(b.id)):a.id.localeCompare(b.id));
+    rows.sort((a,b)=>words?(words[b.doc]-words[a.doc]||a.id.localeCompare(b.id)):sort==='citations'?((b.citationCount??0)-(a.citationCount??0)||a.id.localeCompare(b.id)):sort==='volume'?(Number(a.volume||99999)-Number(b.volume||99999)||a.id.localeCompare(b.id)):sort==='date'?(a.date?b.date?dateOrder.compare(a.date,b.date):-1:b.date?1:a.id.localeCompare(b.id)):a.id.localeCompare(b.id));
     const total=rows.length,lastPage=Math.max(1,Math.ceil(total/20)),current=Math.max(1,Math.min(page,lastPage));
     self.postMessage({type,requestId,total,page:current,pages:lastPage,rows:rows.slice((current-1)*20,current*20)});
-  }catch(error){self.postMessage({type:'error',operation:type,field:data.field,requestId,message:error.message});}
+  }catch(error){if(error===superseded)return;self.postMessage({type:'error',operation:type,field:data.field,requestId,message:error.message});}
 };

@@ -1,3 +1,4 @@
+import {siteParts} from './site-template.mjs';
 import {correctDisplayHtml} from '../src/display-spelling.mjs';
 import fs from 'node:fs/promises';
 import path from 'node:path';
@@ -87,12 +88,7 @@ const withReferences=(text,refs)=>text.split(/(\[\d+\])/).map(part=>{
 // The masthead and About dialog are Catalog view's own, so every main view
 // shares one header; links are rebased and Study guides is the current view.
 const mainPage=await fs.readFile(path.join(root,'src/index.html'),'utf8');
-const sitePart=pattern=>{const match=pattern.exec(mainPage);if(!match)throw Error('Catalog view masthead not found');return match[0].replaceAll('href="./',`href="${esc(base)}`);};
-const studyGuidesLink=`<a href="${esc(base)}study-guides/index.html">Study guides</a>`;
-const masthead=sitePart(/<header class="masthead">[\s\S]*?<\/header>/).replace(/ class="active" aria-current="page"/g,'');
-if(!masthead.includes(studyGuidesLink))throw Error('Catalog view masthead has no Study guides link');
-const header=masthead.replace(studyGuidesLink,'<a href="index.html" class="active" aria-current="page">Study guides</a>');
-const about=sitePart(/<dialog id="about-dialog"[\s\S]*?<\/dialog>/).replace('<dialog id="about-dialog"',`<dialog id="about-dialog" data-stats="${esc(base)}about-stats.mjs"`);
+const {header,about}=siteParts(mainPage,'guides',base);
 // Follow the main page's saved light or dark choice, before styles paint.
 const theme=`<script>(()=>{const root=document.documentElement,apply=value=>{root.dataset.theme=value==='dark'?'dark':'light';};let saved;try{saved=localStorage.getItem('pi-theme');}catch{}apply(saved);addEventListener('storage',event=>{if(event.key==='pi-theme')apply(event.newValue);});})();</script>`;
 const document=(title,body,active,pdf=false)=>correctDisplayHtml(`<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#203a32"><title>${esc(title)}${pdf?' · Study guide':''} · Partial Inventory browser</title><link rel="icon" href="${esc(base)}favicon.svg">${theme}<link rel="stylesheet" href="pilot.css"><script src="site.js" defer></script>${pdf?'<script src="pilot-view.js" defer></script>':''}${active==='index'?'<script src="guide-index.js" defer></script>':''}<script type="module" src="${esc(base)}visitor-count.mjs" data-visitor-page="study-guides"></script></head><body${pdf?' class="pdf-view"':''}><a class="skip" href="#main">Skip to reading</a>${header}<main id="main"${active==='index'?' class="reading-room"':''}>${body}</main><footer class="site-footer"><span data-visitor-count>Partial Inventory browser</span><button class="text-button" id="footer-about">About this collection ↗</button></footer>${about}</body></html>`);

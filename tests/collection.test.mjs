@@ -1,3 +1,4 @@
+import {checkCollection} from '../scripts/check-collection.mjs';
 import {recordFilename} from '../src/record-file.mjs';
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
@@ -10,6 +11,7 @@ import {mayPublishOriginal} from '../src/original-publication.mjs';
 import {decodeSource} from '../scripts/source-encoding.mjs';
 import {indexedUnits,unitShard,matchingUnits,matchingPassages} from '../src/search-passages.mjs';
 const root=path.resolve(path.dirname(fileURLToPath(import.meta.url)),'..');
+await checkCollection(root);
 const out=path.join(root,'dist');
 const metadataFolder=path.join(root,'metadata - copy');
 const sourceMetadata=new Map(parseCsv(await fs.readFile(path.join(metadataFolder,(await fs.readdir(metadataFolder)).find(n=>n.endsWith('.csv'))),'utf8')).map(row=>[row.PIN,row]));

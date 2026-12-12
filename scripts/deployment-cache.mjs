@@ -97,7 +97,10 @@ export async function refreshSite(root){
   for(const name of await fs.readdir(path.join(root,'src'))){
     if(generatedPaths.includes(name))throw Error(`Interface would overwrite generated data: ${name}`);
   }
-  await fs.cp(path.join(root,'src'),out,{recursive:true});
+  const {copyInterface}=await import('./site-template.mjs');
+  const {refreshDirectory}=await import('./subject-directory.mjs');
+  await refreshDirectory(path.join(out,stats.dataset));
+  await copyInterface(root,out,JSON.parse(await fs.readFile(path.join(out,'volumes.json'),'utf8')));
   const {copyViewDefaults}=await import('./copy-view-defaults.mjs');
   await copyViewDefaults(root,out);
   await fs.writeFile(path.join(out,'.nojekyll'),'');

@@ -45,6 +45,7 @@ test('worker filters before counting, pagination and facets without fetching sou
   const first=await request({type:'search',query:'"love of God" peace',sort:'id'});
   assert.equal(first.total,26);assert.equal(first.pages,2);assert.equal(first.rows.length,20);
   assert.ok(first.rows.every(row=>row.author==='Matching'));
+  assert.deepEqual(first.rows[0].matchedUnits,{en:[0]});
   const second=await request({type:'search',query:'"love of God" peace',page:2,sort:'id'});
   assert.equal(second.rows.length,6);
   assert.ok(!requests.includes('facets/word-count.json.gz'),'the word counts load only when sorting by them');
@@ -57,6 +58,10 @@ test('worker filters before counting, pagination and facets without fetching sou
   const original=await request({type:'search',query:'"کتاب الله" حق'});
   assert.equal(original.total,1);assert.deepEqual(original.rows[0].matches,['original']);
   assert.equal((await request({type:'search',query:'AB10052.txt'})).rows[0].id,'AB10052');
+  const pending=self.onmessage({data:{type:'search',requestId:++requestId,query:'love God'}});
+  const latest=await request({type:'search',query:'AB10052.txt'});
+  await pending;
+  assert.equal(response.requestId,latest.requestId,'a superseded query cannot replace newer results');
   assert.ok(!requests.some(name=>name.startsWith('data/')));
   assert.equal(requests.filter(name=>name.startsWith('index/units/')).length,1,'boundary shards share the bounded index cache');
 });

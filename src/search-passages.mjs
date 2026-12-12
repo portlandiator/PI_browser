@@ -43,11 +43,24 @@ export function matchingUnits(groups,postings,doc,ends){
   return [...(shared||[])].sort((a,b)=>a-b);
 }
 
-export function matchingPassages(record,query,languages=['en','original']){
+// Boundary indices follow the exact same paragraph-then-footnote sequence as indexedUnits.
+export function matchingPassages(record,query,languages=['en','original'],known){
   const groups=parseQuery(query),matches=[];
-  for(const language of languages)for(const unit of indexedUnits(record[language])){
-    if(matchesTokens(unit.words,groups))matches.push({language,kind:unit.kind,index:unit.index,part:unit.part,
-      id:unit.kind==='paragraphs'?`p-${language}-${unit.index+1}`:`note-${language}-${unit.part.number}`});
+  for(const language of languages){
+    const version=record[language],indices=known?.[language];
+    const add=(kind,index,part)=>{
+      if(part)matches.push({language,kind,index,part,
+        id:kind==='paragraphs'?'p-'+language+'-'+(index+1):'note-'+language+'-'+part.number});
+    };
+    if(Array.isArray(indices)){
+      for(const unit of indices){
+        const body=unit<version.paragraphs.length;
+        const kind=body?'paragraphs':'notes',index=body?unit:unit-version.paragraphs.length;
+        add(kind,index,version[kind][index]);
+      }
+    }else for(const unit of indexedUnits(version)){
+      if(matchesTokens(unit.words,groups))add(unit.kind,unit.index,unit.part);
+    }
   }
   return matches;
 }

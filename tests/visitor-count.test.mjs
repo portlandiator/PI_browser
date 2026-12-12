@@ -1,3 +1,4 @@
+import {renderPage} from '../scripts/site-template.mjs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync,readdirSync} from 'node:fs';
@@ -653,5 +654,5 @@ test('the privacy policy and the About dialog describe the count',()=>{
   assert.match(policy,/<h2>What we collect<\/h2>\s*<p>No personal information\./);
   // The earlier wording would no longer be true of the website.
   assert.doesNotMatch(policy,/runs no analytics|<p>Nothing\. There are no accounts, analytics|nothing is collected|The first time in a week that you do something|If you are still doing something there ten seconds later/);
-  for(const file of ['src/index.html','src/subjects.html','src/volume-view.html'])assert(source(file).includes('The website’s only measurement is an anonymous count of each week’s visitors, described in the <a href="./privacy.html">privacy policy</a>.'),file);
+  for(const file of ['src/index.html','src/subjects.html','src/volume-view.html'])assert(renderPage(source('src/index.html'),source(file)).includes('The website’s only measurement is an anonymous count of each week’s visitors, described in the <a href="./privacy.html">privacy policy</a>.'),file);
 });

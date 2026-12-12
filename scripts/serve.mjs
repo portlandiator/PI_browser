@@ -1,9 +1,12 @@
+import {checkCollection} from './check-collection.mjs';
 import http from 'node:http';
 import fs from 'node:fs';
 import path from 'node:path';
 import {fileURLToPath} from 'node:url';
 const project=path.resolve(path.dirname(fileURLToPath(import.meta.url)),'..');
 const root=path.join(project,process.env.PI_SERVE_PUBLIC==='1'?'public-site':'dist');
+try{await checkCollection(project,{published:process.env.PI_SERVE_PUBLIC==='1'});}
+catch(error){console.warn(error.message);}
 const types={'.html':'text/html; charset=utf-8','.mjs':'text/javascript; charset=utf-8','.js':'text/javascript; charset=utf-8','.css':'text/css; charset=utf-8','.json':'application/json','.gz':'application/octet-stream','.svg':'image/svg+xml','.woff2':'font/woff2','.pdf':'application/pdf'};
 http.createServer((req,res)=>{
   let name;try{name=decodeURIComponent(new URL(req.url,'http://localhost').pathname);}catch{res.writeHead(400);res.end();return;}

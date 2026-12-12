@@ -50,7 +50,19 @@ Deep links use query parameters so GitHub Pages can serve every state without se
 ## Architecture choice
 The 161 MB source corpus benefits from a build-time index and on-demand retrieval. Native ES modules avoid framework overhead. Gzip-compressed positional postings, sharded by token hash, support exact phrases and original-language normalization with no hosted search service. A worker keeps searching and filtering off the main thread. Each reading record is fetched separately. Dates are filtered as source strings, retaining calendar and uncertainty notation. GitHub Actions builds from the versioned source archive and deploys the verified public-site/ prepared from dist/. Volume PDFs are served from a separate PDF site so that the reading site stays within GitHub Pages' 1 GB limit.
 
+### Catalog, subject and guide navigation
+
+The catalog owns the masthead and About dialog. The build and cached refresh fill the comment markers in the other main and review pages. Guide pages use the same fragments with rebased links. A difference between the volume count in About and the PDF directory warrants editorial review. Keep the supplied wording until that review is complete.
+
+Keep the match count and Next match beside the sticky reader controls. Append new batches of 100 paragraphs in source order. Returning to the catalog restores the selected title or paragraph, its screen position, expanded groups and keyboard focus. Keep page controls above and below multi-page catalog results and public subject selections. Hide both sets on single pages.
+
+On a phone, choosing a directory entry brings the selected subject into view. Its one-hop graph can grow taller to fit the available width. Keep guide counts below the title and keep both PDF navigation arrows on the same row. Language and scale changes update only the relevant saved preferences.
+
+Subject view uses the compact index at `subjects/index-public.json.gz`. Keep the full `subjects/index.json.gz` for editorial and audit use. Load up to four source groups concurrently and append them in order. Wait for the complete compilation and its fonts before offering print.
+
 ## Verification
+Run `node scripts/check-collection.mjs` to check local manifests, paragraph shard coverage and default files before generated-data tests. The preview server warns about stale files without writing to the collection.
+
 Inspect the full collection import report; measure output size against the 1 GB GitHub Pages limit. Test whole-word and phrase semantics, RTL normalization, paragraph boundaries, malformed/nested LaTeX, metadata CSV quoting, direct ID lookup, missing counterparts, filter combinations, URL back/forward, desktop and narrow layouts, and note navigation.
 
 ## Enhanced catalogue metadata
