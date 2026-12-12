@@ -1,8 +1,7 @@
 // The regular view reconstructs the exact escaped HTML checked by the guide
 // builder. Moving between the overview and guides swaps the page in place, as
-// Catalog view does: each page is downloaded once per visit, starting as soon as
-// a link is pointed at, and a link the reader follows falls back to a normal
-// page load whenever it cannot be read.
+// Catalog view does. Reuse recent pages and prefetch a small number of
+// likely destinations. Links still fall back to a normal page load.
 import {decodeGuideHtmlPayload} from './guide-html-payload.mjs';
 const marker='<template id="guide-shared-quotations"></template>';
 const base=new URL('./',import.meta.url);
@@ -12,9 +11,20 @@ async function readPayload(source){
   if(!response.ok||!response.body)throw Error('The guide could not be downloaded.');
   return new Response(response.body.pipeThrough(new DecompressionStream('gzip'))).text();
 }
+// Bound parsed payloads separately. A browser can re-fetch an evicted page.
 function remember(cache,key,start){
-  if(!cache.has(key)){const job=start();cache.set(key,job);job.catch(()=>cache.delete(key));}
-  return cache.get(key);
+  const limit=cache===pages?8:24;
+  if(cache.has(key)){
+    const saved=cache.get(key);cache.delete(key);cache.set(key,saved);return saved;
+  }
+  const job=start();cache.set(key,job);
+  job.catch(()=>{if(cache.get(key)===job)cache.delete(key);});
+  while(cache.size>limit){
+    const victim=[...cache.keys()].find(name=>cache!==pages||!['index.html',current,key].includes(name));
+    if(victim===undefined)break;
+    cache.delete(victim);
+  }
+  return job;
 }
 const dictionary=hash=>remember(dictionaries,hash,async()=>JSON.parse(await readPayload(new URL('shared-paragraphs/'+hash+'.json.gz',base))));
 // Only the overview and guide pages in this directory are shown in place.
@@ -86,8 +96,23 @@ document.addEventListener('click',event=>{
   event.preventDefault();
   navigate(url,{push:url.href!==location.href});
 });
+let pendingHover,preloading=0,queued;
+function preload(name){
+  if(!name||name===current||pages.has(name))return;
+  if(preloading>=2){queued=name;return;}
+  preloading++;
+  load(name).catch(()=>{}).finally(()=>{
+    preloading--;
+    const next=queued;queued=null;preload(next);
+  });
+}
 for(const type of ['pointerover','focusin','touchstart'])document.addEventListener(type,event=>{
-  const url=guideLink(event);if(url&&pageName(url)!==current)load(pageName(url)).catch(()=>{});
+  const target=guideLink(event);
+  clearTimeout(pendingHover);
+  if(!target)return;
+  const name=pageName(target);
+  if(type==='pointerover')pendingHover=setTimeout(()=>preload(name),90);
+  else preload(name);
 },{passive:true});
 addEventListener('popstate',event=>{
   const scroll=event.state?.guideScroll,url=new URL(location.href);

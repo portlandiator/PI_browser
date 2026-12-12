@@ -82,3 +82,40 @@ export function ringLayout(focusRadius,radii,gap=2,margin=24){
   const left=Math.min(...xs)-margin,top=Math.min(...ys)-margin;
   return {width:Math.max(...xs)+margin-left,height:Math.max(...ys)+margin-top,center:[-left,-top],neighbors:points.map(p=>[p.x-left,p.y-top])};
 }
+
+// For narrow viewports, place the same circles in a taller neighborhood.
+// Project each center toward its original bearing, sliding vertically past
+// occupied circles. The rim and every pair of circles retain clearance.
+export function narrowRing(ring,focus,radii,width){
+  const margin=9, gap=2;
+  if(width>=ring.width||width<2*(Math.max(focus,...radii)+margin))return ring;
+  const placed=[{x:width/2,y:0,r:focus}];
+  const offsets=ring.neighbors.map(([x,y],i)=>({i,x:x-ring.center[0],y:y-ring.center[1],r:radii[i]}));
+  const points=[];
+  for(const p of offsets.sort((a,b)=>Math.hypot(a.x,a.y)-Math.hypot(b.x,b.y))){
+    const left=p.r+margin,right=width-left;
+    const target=Math.min(right,Math.max(left,width/2+p.x));
+    const xs=[target,left,right,width/2];
+    for(let x=left;x<right;x+=8)xs.push(x);
+    let best;
+    for(const x of xs){
+      const blocked=[];
+      for(const q of placed){
+        const reach=(q.r+p.r+gap)**2-(x-q.x)**2;
+        if(reach>0){const dy=Math.sqrt(reach);blocked.push([q.y-dy,q.y+dy]);}
+      }
+      blocked.sort((a,b)=>a[0]-b[0]);
+      for(const sign of [-1,1]){
+        let y=0;
+        if(sign>0){for(const [lo,hi] of blocked)if(y>=lo&&y<hi)y=hi;}
+        else for(let j=blocked.length-1;j>=0;j--){const [lo,hi]=blocked[j];if(y>lo&&y<=hi)y=lo;}
+        const score=Math.hypot(x-target,y-p.y)+0.40*Math.abs(y);
+        if(!best||score<best.score)best={x,y,r:p.r,score};
+      }
+    }
+    points[p.i]=best;placed.push(best);
+  }
+  const top=Math.min(...placed.map(p=>p.y-p.r))-margin;
+  return {width,height:Math.ceil(Math.max(...placed.map(p=>p.y+p.r))+margin-top),
+    center:[width/2,-top],neighbors:points.map(p=>[p.x,p.y-top])};
+}

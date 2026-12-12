@@ -101,7 +101,7 @@ async function cachedData(write){
   await write('dist/stats.json',JSON.stringify({dataset:'collections/example/',records:1}));
   await write('dist/collections/example/catalog.json.gz','catalog bytes');
   await write('dist/collections/example/metadata-schema.json','[]');
-  await write('dist/collections/example/subjects/index.json.gz',gzipSync(JSON.stringify({subjects:[],edges:[]})));
+  await write('dist/collections/example/subjects/index.json.gz',gzipSync(JSON.stringify({subjects:[],edges:[],report:{selections:0,publicSelections:0,passages:0}})));
   await write('dist/pdf-volumes/volume-1.pdf','PDF bytes');
   await write('dist/volumes.json','{"1":"pdf-volumes/volume-1.pdf"}');
   await write('dist/volume-titles.json','{"1":"Volume 1"}');
@@ -117,6 +117,7 @@ test('fresh interface overlays cached output without changing dataset URLs or ge
   assert.equal(await fs.readFile(path.join(root,'dist/index.html'),'utf8'),page('current interface'));
   assert.equal(await fs.readFile(path.join(root,'dist/.nojekyll'),'utf8'),'');
   for(const [i,file] of protectedFiles.entries())assert.deepEqual(await fs.readFile(path.join(root,'dist',file)),original[i]);
+  await fs.access(path.join(root,'dist',stats.dataset,'subjects/index-public.json.gz'));
   await write('src/index.html',page('new interface'));await refreshSite(root);
   assert.equal(await fs.readFile(path.join(root,'dist/index.html'),'utf8'),page('new interface'));
   assert.ok(!generatedPaths.includes('index.html'));

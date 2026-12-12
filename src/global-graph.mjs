@@ -1,4 +1,4 @@
-import {ringLayout} from './subject-graph.mjs';
+import {ringLayout,narrowRing} from './subject-graph.mjs';
 import {transitionGraph} from './graph-transition.mjs';
 import {escapeHtml as esc} from './text.mjs';
 import {subjectColorStyle} from './subject-colors.mjs';
@@ -11,9 +11,8 @@ export function graphShell(neighborhood){
 }
 
 export function mountGraph(panel,{neighborhood,subject,label,url,previousGraph}){
-  const abort=new AbortController(),signal=abort.signal;
-  let worker,disposed=false,resize,stopTransition=()=>{};
-  const listen=(el,type,fn,options={})=>el.addEventListener(type,fn,{...options,signal});
+  let abort;
+  let worker,disposed=false,resize,stopTransition=()=>{},redraw;
   const body=panel.querySelector('.graph-body');
   load();
   async function load(){
@@ -21,12 +20,14 @@ export function mountGraph(panel,{neighborhood,subject,label,url,previousGraph})
       const {edges,depth}=neighborhood;
       // Circles are measured by their bounding squares wherever a layout needs boxes.
       const nodes=neighborhood.nodes.map(s=>{const {lines,radius}=label(s.name);return {...s,lines,radius,width:radius*2,height:radius*2};});
-      const key=JSON.stringify([subject.id,depth,nodes.map(s=>s.id),edges]);
+      const available=depth===1?Math.floor(body.clientWidth):0;
+      const key=JSON.stringify([subject.id,depth,available,nodes.map(s=>s.id),edges]);
       let layout;
       if(cached?.key===key)layout=cached.layout;
       else if(depth===1){
         const focus=nodes.find(n=>n.id===subject.id),others=nodes.filter(n=>n.id!==subject.id);
-        const circle=ringLayout(focus.radius,others.map(n=>n.radius));
+        const radii=others.map(n=>n.radius);
+        const circle=narrowRing(ringLayout(focus.radius,radii),focus.radius,radii,available);
         layout={width:circle.width,height:circle.height,nodes:[{...focus,x:circle.center[0],y:circle.center[1]},...others.map((n,i)=>({...n,x:circle.neighbors[i][0],y:circle.neighbors[i][1]}))]};cached={key,layout};savedCamera=null;
       }else{
         layout=await new Promise((resolve,reject)=>{
@@ -41,6 +42,9 @@ export function mountGraph(panel,{neighborhood,subject,label,url,previousGraph})
     }catch(e){if(!disposed)body.innerHTML=`<p role="alert">${esc(e.message)} Reload to try again.</p>`;}
   }
   function draw(layout,edges){
+    abort?.abort();
+    abort=new AbortController();
+    const listen=(el,type,fn,options={})=>el.addEventListener(type,fn,{...options,signal:abort.signal});
     // Suggested connections belong only in the editorial review, never the public graph.
     edges=edges.filter(edge=>edge.status!=='suggested');
     const positions=new Map(layout.nodes.map(n=>[n.id,n]));
@@ -55,9 +59,25 @@ export function mountGraph(panel,{neighborhood,subject,label,url,previousGraph})
     // A one-hop drawing is centred as a whole, so an uneven ring stays in view.
     function originalSize(){fitted=false;const {width,height}=size(),focus=neighborhood.depth===1?{x:layout.width/2,y:layout.height/2}:positions.get(subject.id);camera={scale:1,x:width/2-focus.x,y:height/2-focus.y};paint();}
     if(neighborhood.depth===1)svg.style.height=`${Math.min(900,Math.max(320,Math.ceil(layout.height)))}px`;
-    if(camera)paint();else originalSize();
+    function initial(){
+      if(neighborhood.depth===1&&layout.height>svg.clientHeight+1){
+        const {width,height}=size(),scale=Math.max(.88,Math.min(1,height/layout.height));
+        camera={scale,x:(width-layout.width*scale)/2,y:(height-layout.height*scale)/2};paint();
+      }else originalSize();
+    }
+    if(camera)paint();else initial();
     let previousSize=size();
-    resize=new ResizeObserver(()=>{const next=size();minScale=Math.min(next.width/layout.width,next.height/layout.height)*0.92;if(fitted)fit();else{camera.x+=(next.width-previousSize.width)/2;camera.y+=(next.height-previousSize.height)/2;paint();}previousSize=next;});resize.observe(svg);
+    const initialWidth=Math.floor(body.clientWidth);
+    resize=new ResizeObserver(()=>{const next=size();
+      if(neighborhood.depth===1&&initialWidth!==Math.floor(body.clientWidth)){
+        clearTimeout(redraw);
+        redraw=setTimeout(()=>{
+          if(disposed||initialWidth===Math.floor(body.clientWidth))return;
+          stopTransition();resize.disconnect();previousGraph=null;savedCamera=null;load();
+        },90);
+        return;
+      }
+      minScale=Math.min(next.width/layout.width,next.height/layout.height)*0.92;if(fitted)fit();else{camera.x+=(next.width-previousSize.width)/2;camera.y+=(next.height-previousSize.height)/2;paint();}previousSize=next;});resize.observe(svg);
     stopTransition=transitionGraph(svg,previousGraph);
     const point=e=>{const r=svg.getBoundingClientRect();return {x:e.clientX-r.left,y:e.clientY-r.top};};
     // The default zoom suits the graph, so the mouse wheel scrolls the page instead of zooming.
@@ -71,5 +91,5 @@ export function mountGraph(panel,{neighborhood,subject,label,url,previousGraph})
     listen(svg,'keydown',e=>{if(['+','=','-','0','ArrowLeft','ArrowRight','ArrowUp','ArrowDown'].includes(e.key)){e.preventDefault();if(e.key==='0')fit();else if(['+','=','-'].includes(e.key))zoom(e.key==='-'?1/1.4:1.4);else{fitted=false;camera.x+=e.key==='ArrowLeft'?60:e.key==='ArrowRight'?-60:0;camera.y+=e.key==='ArrowUp'?60:e.key==='ArrowDown'?-60:0;paint();}}});
     listen(svg,'focusin',e=>{const a=e.target.closest('[data-node]');if(a&&a.matches(':focus-visible'))center(a.dataset.node);});
   }
-  return ()=>{disposed=true;stopTransition();worker?.terminate();abort.abort();resize?.disconnect();};
+  return ()=>{disposed=true;clearTimeout(redraw);stopTransition();worker?.terminate();abort?.abort();resize?.disconnect();};
 }

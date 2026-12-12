@@ -1,3 +1,4 @@
+import {copyInterface} from './site-template.mjs';
 import {beginCollectionUpdate} from './collection-storage.mjs';
 import {recordFilename} from '../src/record-file.mjs';
 import {alignmentCounts} from '../src/paragraph-alignment.mjs';
@@ -86,10 +87,10 @@ await fs.mkdir(out,{recursive:true});
 // Every build has an immutable dataset path, preventing stale browsers from mixing
 // a previous catalogue with a new positional index. CI starts with an empty dist.
 for(const folder of ['data','index','facets'])await fs.mkdir(path.join(corpus,folder),{recursive:true});
-await fs.cp(path.join(root,'src'),out,{recursive:true});
 await copyViewDefaults(root,out);
 await fs.writeFile(path.join(out,'.nojekyll'),'');
 const volumes=reuse?JSON.parse(await fs.readFile(path.join(out,'volumes.json'),'utf8')):await buildVolumes(root,out);
+await copyInterface(root,out,volumes);
 const withheldVolumes=JSON.parse(await fs.readFile(path.join(root,'data','withheld-pdf-volumes.json'),'utf8'));
 for(const row of metadata.values())if(row.Volume&&!volumes[String(Number(row.Volume))]&&!Object.hasOwn(withheldVolumes,String(Number(row.Volume))))throw new Error(`No PDF for volume ${row.Volume}`);
 const volumePages=await countVolumePages(root,volumes);

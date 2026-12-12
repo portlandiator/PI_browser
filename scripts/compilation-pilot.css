@@ -28,8 +28,9 @@ html.guide-busy,html.guide-busy *{cursor:progress}
 @media(max-width:360px) and (orientation:portrait){.masthead .brand{font-size:17px;gap:6px}.masthead .brand svg{width:26px;height:26px}.masthead nav,.masthead .nav-button{font-size:13px}}
 .guide-subtitle{font-size:23px;line-height:1.4;color:var(--muted);margin:-8px 0 14px}.pdf-view .guide-subtitle{text-align:center}
 /* Reading-room banner beneath the masthead of the Study guides overview, as in the other main views (src/theme.css); the guide list starts below the lamp and open book. */
-.reading-room{--room-clear:max(15vw,190px);isolation:isolate;display:flow-root}.reading-room:before{content:'';position:absolute;z-index:-1;left:0;right:0;height:max(15vw,200px);background:linear-gradient(to bottom,transparent 88%,var(--paper)),linear-gradient(to right,var(--paper),transparent 35%),url(../reading-room-day.webp) 76% bottom/cover no-repeat;pointer-events:none}
-:root[data-theme=dark] .reading-room:before{background-image:linear-gradient(to bottom,transparent 88%,var(--paper)),linear-gradient(to right,var(--paper),transparent 35%),url(../reading-room-night.webp)}
+.reading-room{--room-clear:max(15vw,190px);isolation:isolate;display:flow-root}.reading-room:before{content:'';position:absolute;z-index:-1;left:0;right:0;height:max(15vw,200px);background-position:76% bottom;background-size:cover;background-repeat:no-repeat;pointer-events:none}
+.reading-room{--room-image:url(../reading-room-day.webp);--fade-start:color-mix(in srgb,var(--paper) 98%,transparent);--fade-middle:color-mix(in srgb,var(--paper) 77%,transparent)}
+:root[data-theme=dark] .reading-room{--room-image:url(../reading-room-night.webp)}
 .reading-room:before{margin-top:-55px}.reading-room>:is(.eyebrow,h1,.lead){text-shadow:0 0 12px var(--paper),0 0 3px var(--paper)}.reading-room>.guide-list-heading{margin-top:max(42px,calc(var(--room-clear) - var(--room-intro)))}.reading-room{--room-intro:210px}
 @media(max-width:650px){.reading-room{--room-intro:195px}.reading-room:before{margin-top:-32px}}
 @media print{.reading-room:before{display:none}}
@@ -49,3 +50,22 @@ blockquote.verse .line{display:block;padding-left:1.4em;text-indent:-1.4em}
 .wide{overflow-x:auto}.ledger{border-collapse:collapse;width:100%;min-width:600px;font-size:16px;line-height:1.35}.ledger th,.ledger td{text-align:left;font-weight:400;padding:5px 10px 5px 0;border-top:1px solid var(--rule);vertical-align:top}.ledger thead th{color:var(--muted);font-size:14px;border-top:0}.ledger td:first-child{font-variant-numeric:tabular-nums}
 @media(max-width:650px){.reading-filter{position:static}.quotation.outside{margin-inline:-10px;padding-inline:10px}.guide-beyond{display:block}.guide-beyond:before{content:none}}
 @media print{:root[data-theme]{--band:#fff}.reading-filter,.external-sources{display:none}.quotation.outside{margin-inline:0;padding-inline:9pt 0;border-left:1.5pt solid var(--accent)}h3.section-label{margin-top:18pt;break-after:avoid}.outside-label{font-size:8pt}.quotation .why{font-size:10pt}}
+
+@media screen {
+  .reading-room:before{
+    background-image:linear-gradient(to bottom,transparent 83%,var(--paper)),
+      linear-gradient(100deg,var(--fade-start),var(--fade-middle) 21%,transparent 49%),var(--room-image)
+  }
+}
+@media screen and (max-width:700px){
+  .reading-room:before{
+    background-image:linear-gradient(to bottom,transparent 84%,var(--paper)),
+      linear-gradient(100deg,var(--fade-start) 0%,var(--fade-middle) 46%,transparent 93%),var(--room-image)
+  }
+  .reading-room>.lead{font-size:18px;line-height:1.45;max-width:75%}
+  .guide-list li a{display:block;padding:13px 2px}
+  .guide-list .guide-title{display:block;font-size:19px;line-height:1.3}
+  .guide-list .guide-count{display:block;width:auto;text-align:left;font-size:14px;line-height:1.4;margin-top:5px}
+  .guide-list .guide-beyond{display:inline-block}
+  .guide-list .guide-beyond:before{content:'·';margin-inline:6px}
+}

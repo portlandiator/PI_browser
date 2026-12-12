@@ -340,7 +340,7 @@ test('when there is nothing to draw the page says why',async()=>{
   assert.equal(stale.elements['visitors-plot'].hidden,false);
   const when=new Intl.DateTimeFormat('en-GB',{day:'numeric',month:'long',year:'numeric',hour:'2-digit',minute:'2-digit'}).format(new Date(hour));
   assert.equal(stale.elements['visitors-caption'].textContent,caption(three,week,{kept:when}));
-  assert.match(stale.elements['visitors-caption'].textContent,/as they stood on 13 November 2026/);
+  assert.ok(stale.elements['visitors-caption'].textContent.includes('as they stood on '+when));
 });
 
 test('the graph page counts nobody and collects nothing',()=>{

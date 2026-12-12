@@ -36,7 +36,7 @@ for(const folder of ['data/','index/en/','index/original/','subjects/passages/']
   const group=files.filter(file=>file.path.startsWith(summary.dataset+folder));
   for(let i=0;i<group.length;i+=Math.max(1,Math.floor(group.length/20)))samples.add(group[i].path);
 }
-const selected=files.filter(file=>file.path.startsWith('study-guides/')||file.path.startsWith('fonts/')||!file.path.includes('/')||samples.has(file.path)||file.path===summary.dataset+'subjects/index.json.gz'||file.path===summary.dataset+'catalog.json.gz'||file.path===summary.dataset+'subjects/report.json'||file.path.startsWith(summary.dataset+'facets/')||/^vendor\/pdfjs\/pdf(?:\.worker)?\.mjs$/.test(file.path));
+const selected=files.filter(file=>file.path.startsWith('study-guides/')||file.path.startsWith('fonts/')||!file.path.includes('/')||samples.has(file.path)||file.path===summary.dataset+'subjects/index.json.gz'||file.path===summary.dataset+'subjects/index-public.json.gz'||file.path===summary.dataset+'catalog.json.gz'||file.path===summary.dataset+'subjects/report.json'||file.path.startsWith(summary.dataset+'facets/')||/^vendor\/pdfjs\/pdf(?:\.worker)?\.mjs$/.test(file.path));
 let checked=0;
 await parallelMap(selected,async file=>{await check(file);checked++;if(checked%500===0)console.log(`Verified ${checked}/${selected.length} public files`);},8);
 // Volume PDFs are checked on the separate PDF site when one is configured.

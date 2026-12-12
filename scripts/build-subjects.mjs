@@ -1,3 +1,4 @@
+import {publicDirectory} from './subject-directory.mjs';
 import fs from 'node:fs/promises';
 import path from 'node:path';
 import {fileURLToPath} from 'node:url';
@@ -137,6 +138,7 @@ export async function writeSubjectOutputs({root,out,dataset,subjects,bySubject,r
   report.passages=passages.size;report.relationships={imported:edges.filter(e=>e.status==='imported').length,suggested:edges.filter(e=>e.status==='suggested').length,reviewed:edits.relationships.length};
   report.emptySubjects=subjects.filter(s=>!s.unavailable&&s.selections===0).map(s=>({id:s.id,name:s.name}));
   await zip(path.join(base,'index.json.gz'),{subjects,edges,report,hierarchy:hierarchy.nodes});
+  await zip(path.join(base,'index-public.json.gz'),publicDirectory({subjects,edges,report}));
   await zip(path.join(base,'editorial-decisions.json.gz'),edits);
   await writeReviewIndex(base,subjects,bySubject);
   await fs.writeFile(path.join(base,'report.json'),JSON.stringify(report,null,2));

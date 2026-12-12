@@ -21,7 +21,7 @@ export function resultMetadataHtml(row){
   return `<span>${escapeHtml(row.date||'Date not recorded')}</span>${row.volume?`<span>Vol. ${escapeHtml(row.volume)}</span>`:''}`;
 }
 
-export function groupedResultPassages(source,query,languages=['en','original']){
+export function groupedResultPassages(source,query,languages=['en','original'],known){
   const record=mayPublishOriginal(source.metadata)?source:{...source,original:{paragraphs:[],notes:[]}};
   const slots={en:readingSlots(record.en),original:readingSlots(record.original)};
   const paired=slots.en.length>0&&slots.en.length===slots.original.length;
@@ -29,12 +29,19 @@ export function groupedResultPassages(source,query,languages=['en','original']){
   const pairs=new Map(),independent={en:[],original:[]};
   const cell=(language,index,kind,matched=false)=>{
     const part=record[language][kind][index];
-    return {language,index,kind,matched,texts:matched?passageExcerpts(part.plain,query):[part.plain]};
+    let windows;
+    return {language,index,kind,matched,get texts(){
+      return windows??=matched?passageExcerpts(part.plain,query):[part.plain];
+    }};
   };
-  for(const match of matchingPassages(record,query,languages)){
+  const positions={};
+  if(paired)for(const lang of ['en','original']){
+    positions[lang]=new Map(slots[lang].map((index,position)=>[index,position]));
+  }
+  for(const match of matchingPassages(record,query,languages,known)){
     const {language,index,kind}=match;
     if(paired&&kind==='paragraphs'){
-      const position=slots[language].indexOf(index);
+      const position=positions[language].get(index);
       if(!pairs.has(position)){
         const pair={};
         for(const lang of ['en','original']){
