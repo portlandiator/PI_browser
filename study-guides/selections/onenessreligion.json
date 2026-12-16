@@ -4,11 +4,11 @@
   "status": "finalized_before_analysis",
   "subject": "5F1349F0A072481181E9D852C41EC6BD",
   "dataset": "collections/editorial-83f59e6ea2d8/",
-  "candidateFingerprint": "66f2ea5d0146638903aa4d84a9712ca72348d486c748d736efb47c047050d0be",
+  "candidateFingerprint": "d3f531a483f66edd41dbf03561f8182b0476648ac732190eb6561970962f8703",
   "candidateCount": 303,
   "target": 300,
   "selectedCount": 300,
-  "mandatoryAuthorizedCount": 64,
+  "mandatoryAuthorizedCount": 62,
   "selectionBeforeAnalysis": true,
   "method": "Complete candidate survey followed by individual editorial choices and written reasons, applied to the existing complete guide to keep it within 300 quotations. All verified authorized selections included. Priority given to foundational teachings, substantive explanations, necessary qualifications, distinctive applications, narrative examples and thematic breadth across love shown through deeds and reverence for every Messenger, the common source and purpose of religion, enduring principles and changing laws, images of sunlight, rivers, branches and recurring spring, encounters across communities, religion as fellowship rather than estrangement, and practical fellowship with further inquiry. Neither citation count nor source order used as a ranking rule. Imported wording checked separately; version differences remain explicit. The existing reading arc is retained.",
   "selected": [
@@ -1039,10 +1039,8 @@
       "status": "normalized",
       "reference": "ABU0282",
       "authorization": "Y4-14",
-      "authorizedParagraphs": [
-        14
-      ],
-      "mandatoryAuthorized": true,
+      "authorizedParagraphs": [],
+      "mandatoryAuthorized": false,
       "paragraphs": [
         14
       ],
@@ -1052,9 +1050,7 @@
         "kind": "exact_version_authorized_paragraphs",
         "metadata": "Y4-14",
         "sourceVersion": "ed376b22ad5e5ac3f34e7f503dac531d12bb328ef6ef82acff2737c108edd805",
-        "paragraphs": [
-          14
-        ]
+        "paragraphs": []
       }
     },
     {
@@ -3848,10 +3844,8 @@
       "status": "exact",
       "reference": "ABU0091",
       "authorization": "Y1-26,28-42",
-      "authorizedParagraphs": [
-        9
-      ],
-      "mandatoryAuthorized": true,
+      "authorizedParagraphs": [],
+      "mandatoryAuthorized": false,
       "paragraphs": [
         9
       ],
@@ -3861,9 +3855,7 @@
         "kind": "exact_version_authorized_paragraphs",
         "metadata": "Y1-26,28-42",
         "sourceVersion": "a8b862a5593bd536a8a54d178700f5285b77be2402c04676b72917bc33ff9fe0",
-        "paragraphs": [
-          9
-        ]
+        "paragraphs": []
       }
     },
     {

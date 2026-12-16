@@ -8,7 +8,7 @@
   "candidateCount": 2878,
   "target": 300,
   "selectedCount": 300,
-  "mandatoryAuthorizedCount": 190,
+  "mandatoryAuthorizedCount": 189,
   "selectionBeforeAnalysis": true,
   "method": "Complete candidate survey followed by individual editorial choices and written reasons. All verified authorized selections included. Priority given to foundational teachings, substantive explanations, necessary qualifications, distinctive applications, narrative examples and thematic breadth across detachment and patience. Neither citation count nor source order used as a ranking rule. Imported wording checked separately; version differences remain explicit.",
   "selected": [
@@ -6918,10 +6918,8 @@
       "status": "confirmed",
       "reference": "PT#41:7 p136",
       "authorization": "Y4-14",
-      "authorizedParagraphs": [
-        10
-      ],
-      "mandatoryAuthorized": true,
+      "authorizedParagraphs": [],
+      "mandatoryAuthorized": false,
       "paragraphs": [
         10
       ],
@@ -6931,9 +6929,7 @@
         "kind": "exact_version_authorized_paragraphs",
         "metadata": "Y4-14",
         "sourceVersion": "ed376b22ad5e5ac3f34e7f503dac531d12bb328ef6ef82acff2737c108edd805",
-        "paragraphs": [
-          10
-        ]
+        "paragraphs": []
       }
     },
     {

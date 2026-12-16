@@ -4,11 +4,11 @@
   "status": "finalized_before_analysis",
   "subject": "112D55EA871649C98F620B987B18D623",
   "dataset": "collections/editorial-83f59e6ea2d8/",
-  "candidateFingerprint": "fd238e208600177e55153e72e0f4f537a1c04ce77c9e340ee869a1f9fc1f9c56",
+  "candidateFingerprint": "d9e292b848149671c734ec148520890aae4ece15279a8fe94b908ba6c4034d10",
   "candidateCount": 380,
   "target": 300,
   "selectedCount": 300,
-  "mandatoryAuthorizedCount": 69,
+  "mandatoryAuthorizedCount": 70,
   "selectionBeforeAnalysis": true,
   "method": "Complete candidate survey followed by individual editorial choices and written reasons, applied to the existing complete guide to keep it within 300 quotations. All verified authorized selections included. Priority given to foundational teachings, substantive explanations, necessary qualifications, distinctive applications, narrative examples and thematic breadth across attentive perception of the world, the seeker’s inward dispositions, reading beneath the words of scripture, visions, symbols and the life of the spirit, revelation and the unveiling of hidden mysteries, wisdom in what is disclosed and withheld, what lies beyond this life, understanding that becomes service and prayer, and further voices on wonder and discernment. Neither citation count nor source order used as a ranking rule. Imported wording checked separately; version differences remain explicit. The existing reading arc is retained.",
   "selected": [
@@ -7439,12 +7439,15 @@
       "id": "d73103b261e9ba1914aacab0",
       "key": "source:BH00271",
       "source": "BH00271",
-      "sourceVersion": "309eadd293cb5f27e9deb792955133a0956f5904c45377810f9b5bd8ebcabeda",
+      "sourceVersion": "6d4571a0f49e17d03d4570ae7b31d440c8494072d8410b77772a0f463a5eb94a",
       "status": "confirmed",
       "reference": "GWB#089 p176 (cf. Hadith of Ja'far as-Sadiq; see Resurrection and Renewal, pp. 56-57; quoted in BB00511)",
       "authorization": "",
-      "authorizedParagraphs": [],
-      "mandatoryAuthorized": false,
+      "authorizedParagraphs": [
+        16,
+        17
+      ],
+      "mandatoryAuthorized": true,
       "paragraphs": [
         15
       ],
@@ -7453,8 +7456,11 @@
       "authorityEvidence": {
         "kind": "no_authorized_selected_paragraph",
         "metadata": "",
-        "sourceVersion": "309eadd293cb5f27e9deb792955133a0956f5904c45377810f9b5bd8ebcabeda",
-        "paragraphs": []
+        "sourceVersion": "6d4571a0f49e17d03d4570ae7b31d440c8494072d8410b77772a0f463a5eb94a",
+        "paragraphs": [
+          16,
+          17
+        ]
       }
     },
     {
