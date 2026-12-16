@@ -4,11 +4,11 @@
   "status": "finalized_before_analysis",
   "subject": "F21CB46DB1E7424F8F52EA6E0C61DD3B",
   "dataset": "collections/editorial-83f59e6ea2d8/",
-  "candidateFingerprint": "397fbd0c8c523bbfa59f63e74854106d650fac15c5cf02a5dcc0628be2fe01f4",
+  "candidateFingerprint": "749650a1ffddccb76b3f7bcb29e2845c18b1f1ef79d50372168f40bf02ac41fe",
   "candidateCount": 775,
   "target": 300,
   "selectedCount": 300,
-  "mandatoryAuthorizedCount": 28,
+  "mandatoryAuthorizedCount": 30,
   "selectionBeforeAnalysis": true,
   "method": "Complete candidate survey followed by individual editorial choices and written reasons, applied to the existing complete guide to keep it within 300 quotations. All verified authorized selections included. Priority given to foundational teachings, substantive explanations, necessary qualifications, distinctive applications, narrative examples and thematic breadth across an invitation that leaves the listener free, the effects of words and the capacity of the hearer, judgment through consultation, evidence and timing, courage joined to restraint and the repair of fellowship, directions given amid danger and changing circumstances, everyday encounters and common sense, patience before divine wisdom, and the closing accounts of tact and adaptation in service. Neither citation count nor source order used as a ranking rule. Imported wording checked separately; version differences remain explicit. The existing reading arc is retained.",
   "selected": [
@@ -6926,12 +6926,15 @@
       "id": "106b4c60d780ace7886eb5c4",
       "key": "source:BH00271",
       "source": "BH00271",
-      "sourceVersion": "309eadd293cb5f27e9deb792955133a0956f5904c45377810f9b5bd8ebcabeda",
+      "sourceVersion": "6d4571a0f49e17d03d4570ae7b31d440c8494072d8410b77772a0f463a5eb94a",
       "status": "confirmed",
       "reference": "GWB#089 p176 (cf. Hadith of Ja'far as-Sadiq; see Resurrection and Renewal, pp. 56-57; quoted in BB00511)",
       "authorization": "",
-      "authorizedParagraphs": [],
-      "mandatoryAuthorized": false,
+      "authorizedParagraphs": [
+        16,
+        17
+      ],
+      "mandatoryAuthorized": true,
       "paragraphs": [
         15
       ],
@@ -6940,8 +6943,11 @@
       "authorityEvidence": {
         "kind": "no_authorized_selected_paragraph",
         "metadata": "",
-        "sourceVersion": "309eadd293cb5f27e9deb792955133a0956f5904c45377810f9b5bd8ebcabeda",
-        "paragraphs": []
+        "sourceVersion": "6d4571a0f49e17d03d4570ae7b31d440c8494072d8410b77772a0f463a5eb94a",
+        "paragraphs": [
+          16,
+          17
+        ]
       }
     },
     {
@@ -7308,12 +7314,14 @@
       "id": "2dd3032b2658c523494b429d",
       "key": "source:BH00124",
       "source": "BH00124",
-      "sourceVersion": "61ee9f19b92605824a4c23063cd7d7721f74950100bc349856dfe0f8931692fe",
+      "sourceVersion": "556b1d5695ced19b42a273b22345251c5797d13b5f283ba48cabd1fbd51c44cb",
       "status": "confirmed",
       "reference": "COC#1900 (From a Tablet, translated from the Persian)",
       "authorization": "Y4",
-      "authorizedParagraphs": [],
-      "mandatoryAuthorized": false,
+      "authorizedParagraphs": [
+        17
+      ],
+      "mandatoryAuthorized": true,
       "paragraphs": [
         17
       ],
@@ -7322,8 +7330,10 @@
       "authorityEvidence": {
         "kind": "no_authorized_selected_paragraph",
         "metadata": "Y4",
-        "sourceVersion": "61ee9f19b92605824a4c23063cd7d7721f74950100bc349856dfe0f8931692fe",
-        "paragraphs": []
+        "sourceVersion": "556b1d5695ced19b42a273b22345251c5797d13b5f283ba48cabd1fbd51c44cb",
+        "paragraphs": [
+          17
+        ]
       }
     },
     {

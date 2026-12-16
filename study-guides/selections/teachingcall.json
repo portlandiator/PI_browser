@@ -4,11 +4,11 @@
   "status": "finalized_before_analysis",
   "subject": "48991B831FEB414988B143D181EB0DEF",
   "dataset": "collections/editorial-83f59e6ea2d8/",
-  "candidateFingerprint": "bb3e18777555576982612f8e86d3611c5fe8996c5a0b31d61c9778d08ff9808c",
+  "candidateFingerprint": "46f0125fff1494517c754321ab8fd13c5189be35ddddea5e7f9ed17faff4bd42",
   "candidateCount": 3501,
   "target": 300,
   "selectedCount": 300,
-  "mandatoryAuthorizedCount": 145,
+  "mandatoryAuthorizedCount": 146,
   "selectionBeforeAnalysis": true,
   "method": "Complete candidate survey followed by individual editorial choices and written reasons. All verified authorized selections included. Priority given to foundational teachings, substantive explanations, necessary qualifications, distinctive applications, narrative examples and thematic breadth across the obligation to teach, its station and reward, wisdom and utterance, deeds and character, detachment, the receptivity of hearers, concealment where required, confirmations, study and teaching classes, meetings, travel, teachers and their support, and narrative examples. Neither citation count nor source order used as a ranking rule. Imported wording checked separately; version differences remain explicit.",
   "selected": [
@@ -6833,12 +6833,14 @@
       "id": "f4f979280ea21d6e54550690",
       "key": "source:BH00124",
       "source": "BH00124",
-      "sourceVersion": "61ee9f19b92605824a4c23063cd7d7721f74950100bc349856dfe0f8931692fe",
+      "sourceVersion": "556b1d5695ced19b42a273b22345251c5797d13b5f283ba48cabd1fbd51c44cb",
       "status": "confirmed",
       "reference": "BH00124",
       "authorization": "Y4",
-      "authorizedParagraphs": [],
-      "mandatoryAuthorized": false,
+      "authorizedParagraphs": [
+        17
+      ],
+      "mandatoryAuthorized": true,
       "paragraphs": [
         17
       ],
@@ -6847,8 +6849,10 @@
       "authorityEvidence": {
         "kind": "no_authorized_selected_paragraph",
         "metadata": "Y4",
-        "sourceVersion": "61ee9f19b92605824a4c23063cd7d7721f74950100bc349856dfe0f8931692fe",
-        "paragraphs": []
+        "sourceVersion": "556b1d5695ced19b42a273b22345251c5797d13b5f283ba48cabd1fbd51c44cb",
+        "paragraphs": [
+          17
+        ]
       }
     },
     {
