@@ -3,8 +3,9 @@ import assert from 'node:assert/strict';
 import {parseText} from '../src/text.mjs';
 import {matchingPassages} from '../src/search-passages.mjs';
 import {searchHighlightRanges,searchHighlightHtml} from '../src/search-highlights.mjs';
-import {groupedResultPassages,resultPassagePage,resultMetadataHtml,resultMode,defaultResultMode,resultParagraphState} from '../src/search-results.mjs';
+import {groupedResultPassages,resultPassagePage,resultMetadataHtml,volumeItemHref,resultMode,defaultResultMode,resultParagraphState} from '../src/search-results.mjs';
 import {paragraphUrl,paragraphReference,paragraphTarget} from '../src/paragraph-links.mjs';
+import {readFileSync} from 'node:fs';
 
 const record=(en='',original='')=>({metadata:{Manuscripts:'M'},en:parseText(en,'en'),original:parseText(original,'original')});
 const marks=(text,query)=>searchHighlightRanges(text,query).map(([a,b])=>text.slice(a,b));
@@ -117,4 +118,27 @@ test('progressive rendering retains all grouped paragraphs and language-only emp
 test('result metadata contains only date and volume, with escaped source labels',()=>{
   assert.equal(resultMetadataHtml({date:'1240? <x>',volume:'7',citationCount:33,place:'Tehran',hasEnglish:true}),'<span>1240? &lt;x&gt;</span><span>Vol. 7</span>');
   assert.equal(resultMetadataHtml({}),'<span>Date not recorded</span>');
+});
+
+test('a published volume number links to Volume view at the item, and any other stays text',()=>{
+  const volumes={7:'pdf-volumes/volume-7.pdf'};
+  assert.equal(volumeItemHref('100','BH00568'),'./volume-view.html?volume=100&item=BH00568');
+  assert.equal(resultMetadataHtml({id:'BH00001',date:'1240',volume:'7'},volumes),'<span>1240</span><span><a href="./volume-view.html?volume=7&amp;item=BH00001" data-volume-item="BH00001" title="Open BH00001 in Volume view" aria-label="Vol. 7: open BH00001 in Volume view">Vol. 7</a></span>');
+  // The source's own number is shown; the link uses the directory's key and an exact, escaped ID.
+  const spaced=resultMetadataHtml({id:'AB1 (2)<x>',volume:' 07 '},volumes);
+  assert.ok(spaced.includes('href="./volume-view.html?volume=7&amp;item=AB1+%282%29%3Cx%3E" data-volume-item="AB1 (2)&lt;x&gt;"'),spaced);
+  assert.ok(spaced.endsWith('>Vol.  07 </a></span>'),spaced);
+  // A volume that is withheld, unknown or not a number has no page to open, and neither has a row without an ID.
+  for(const row of [{id:'BH00001',volume:'8'},{id:'BH00001',volume:'7a'},{id:'BH00001',volume:'constructor'},{volume:'7'}])assert.equal(resultMetadataHtml(row,volumes),`<span>Date not recorded</span><span>Vol. ${row.volume}</span>`);
+  assert.equal(resultMetadataHtml({id:'BH00001',volume:'7'}),'<span>Date not recorded</span><span>Vol. 7</span>');
+});
+
+test('each result row links its arrow to the item, for pointing devices only',()=>{
+  const app=readFileSync(new URL('../src/app.mjs',import.meta.url),'utf8');
+  assert.ok(app.includes('<a class="result-arrow" href="${open}" data-id="${esc(row.id)}" tabindex="-1" aria-hidden="true">↗</a>'));
+  assert.ok(app.includes('<a href="${open}" data-id="${esc(row.id)}">${esc(displayTitle(row))}</a>'));
+  assert.ok(app.includes('resultMetadataHtml(row,volumePdfs)'));
+  const css=readFileSync(new URL('../src/style.css',import.meta.url),'utf8');
+  assert.match(css,/\.result-arrow\{[^}]*width:40px;height:40px/);
+  assert.match(css,/\.result-meta a::before\{[^}]*min-width:40px;height:40px/);
 });

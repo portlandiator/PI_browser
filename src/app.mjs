@@ -34,15 +34,16 @@ let loadingInfo, resultKey='', restorePending=null;
 const expansions=new Map();
 const keyOf=()=>JSON.stringify([state.query,state.sort,state.page,state.filters,state.metadataFilters]);
 function rememberResult(el){
-  const id=el.dataset.id||el.closest('[data-excerpt]').dataset.excerpt;
-  const bookmark={key:keyOf(),id,number:el.dataset.resultParagraph,lang:el.dataset.paragraphLanguage,
+  const id=el.dataset.id||el.dataset.volumeItem||el.closest('[data-excerpt]').dataset.excerpt;
+  const bookmark={key:keyOf(),id,number:el.dataset.resultParagraph,lang:el.dataset.paragraphLanguage,volume:'volumeItem' in el.dataset,
     offset:el.getBoundingClientRect().top,limits:[...expansions]};
   history.replaceState({...history.state,bookmark},'');
 }
 function refocus(bookmark){
   if(!bookmark||bookmark.key!==keyOf()||state.id)return;
-  const title=[...$('results').querySelectorAll('a[data-id]')].find(a=>a.dataset.id===bookmark.id);
-  const target=bookmark.number&&title?.closest('article').querySelector('[data-result-paragraph="'+bookmark.number+'"][data-paragraph-language="'+bookmark.lang+'"]');
+  const title=[...$('results').querySelectorAll('.result-title a')].find(a=>a.dataset.id===bookmark.id);
+  const row=title?.closest('article');
+  const target=bookmark.number?row?.querySelector('[data-result-paragraph="'+bookmark.number+'"][data-paragraph-language="'+bookmark.lang+'"]'):bookmark.volume?row?.querySelector('a[data-volume-item]'):null;
   const link=target||title;
   if(!link)return;
   link.focus({preventScroll:true});
@@ -127,7 +128,8 @@ function renderResults(data){
   $('active-filters').innerHTML=filters.filter(key=>state.filters[key]).map(key=>`<button class="filter-chip" data-remove="${key}" aria-label="Remove ${labels[key]} filter">${labels[key]}: ${esc(state.filters[key])}<span aria-hidden="true">×</span></button>`).join('')+Object.entries(state.metadataFilters).filter(([,value])=>hasFilter(value)).map(([key,value])=>{const label=catalogFilterLabel(key,metadataFields.find(f=>f.key===key)?.name||key);return `<button class="filter-chip" data-remove-meta="${key}" aria-label="Remove ${esc(label)} filter">${esc(label)}: ${esc(filterDescription(value))}<span aria-hidden="true">×</span></button>`;}).join('');
   if(!data.total){$('results').innerHTML=`<div class="empty-state"><h3>No texts found.</h3><p>Try another spelling, fewer words, or a different filter.<br>For an ID, use the complete filename, such as BH00001.</p><button id="clear-all" class="secondary">Clear search and filters</button></div>`;$('clear-all').onclick=resetAll;}
   else{
-    $('results').innerHTML=data.rows.map(row=>`<article class="result-row"><div class="result-code">${esc(row.id)}</div><div class="result-body"><h3 class="result-title" dir="auto"><a href="${esc(urlFor({...state,id:row.id,paragraph:'',passage:'',subject:''}))}" data-id="${esc(row.id)}">${esc(displayTitle(row))}</a></h3><div data-excerpt="${esc(row.id)}">${row.matches?'<p class="excerpt-status">Loading matching passages…</p>':`<p class="result-excerpt" dir="${!row.hasEnglish&&row.hasOriginal?'rtl':'ltr'}">${highlight(row.excerpt)}</p>`}</div><div class="result-meta">${resultMetadataHtml(row)}</div></div><span class="result-arrow" aria-hidden="true">↗</span></article>`).join('');
+    // The arrow repeats the title's link for pointing devices; the title is the one link for the keyboard and for assistive technology.
+    $('results').innerHTML=data.rows.map(row=>{const open=esc(urlFor({...state,id:row.id,paragraph:'',passage:'',subject:''}));return `<article class="result-row"><div class="result-code">${esc(row.id)}</div><div class="result-body"><h3 class="result-title" dir="auto"><a href="${open}" data-id="${esc(row.id)}">${esc(displayTitle(row))}</a></h3><div data-excerpt="${esc(row.id)}">${row.matches?'<p class="excerpt-status">Loading matching passages…</p>':`<p class="result-excerpt" dir="${!row.hasEnglish&&row.hasOriginal?'rtl':'ltr'}">${highlight(row.excerpt)}</p>`}</div><div class="result-meta">${resultMetadataHtml(row,volumePdfs)}</div></div><a class="result-arrow" href="${open}" data-id="${esc(row.id)}" tabindex="-1" aria-hidden="true">↗</a></article>`;}).join('');
     if(data.rows.some(row=>row.matches)){
       const job=currentSearch;
       loadExcerpts(data.rows.filter(row=>row.matches),job).then(()=>{
@@ -372,7 +374,11 @@ $('results').onclick=event=>{
     event.preventDefault();rememberResult(link);state=resultParagraphState(state,link.closest('[data-excerpt]').dataset.excerpt,reference);
     updateUrl();openReader(state.id,{push:false});return;
   }
-  const row=event.target.closest('[data-id]');if(row){event.preventDefault();rememberResult(row);openReader(row.dataset.id);}
+  // The browser follows a volume link itself; the bookmark brings Back to this row.
+  const volume=event.target.closest('a[data-volume-item]');
+  if(volume){rememberResult(volume);return;}
+  // The title and the arrow open the same text; returning focuses the title.
+  const row=event.target.closest('[data-id]');if(row){event.preventDefault();rememberResult(row.closest('article').querySelector('.result-title a'));openReader(row.dataset.id);}
 };
 const topPages=$('pagination').cloneNode(true);
 topPages.id='pagination-top';
