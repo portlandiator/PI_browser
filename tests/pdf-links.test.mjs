@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {externalPdfUrl,pdfLinkBoxes,pdfDestinationPage} from '../src/pdf-links.mjs';
+import {externalPdfUrl,pdfLinkBoxes,pdfDestinationPage,pdfBookmarkPage,volumeItem} from '../src/pdf-links.mjs';
+import {volumeStart} from '../src/view-defaults.mjs';
 
 test('PDF web links preserve destinations and reject executable or local URLs',()=>{
   assert.equal(externalPdfUrl('https://example.org/book?q=one#p14'),'https://example.org/book?q=one#p14');
@@ -22,4 +23,33 @@ test('PDF internal links resolve named and explicit destinations with page bound
   assert.equal(await pdfDestinationPage(document,[20]),null);
   assert.equal(await pdfDestinationPage(document,'unknown'),null);
   assert.equal(await pdfDestinationPage(document,[{}]),null);
+});
+test('a Catalog link names its text only together with a volume',()=>{
+  assert.equal(volumeItem(new URLSearchParams('volume=100&item=BH00568')),'BH00568');
+  assert.equal(volumeItem(new URLSearchParams('volume=7&item=AB1+%282%29&page=9')),'AB1 (2)');
+  assert.equal(volumeItem(new URLSearchParams('item=BH00568')),'');
+  assert.equal(volumeItem(new URLSearchParams('volume=100')),'');
+  for(const item of ['<b>','BH00568"','BH00568/x','x'.repeat(81),''])assert.equal(volumeItem(new URLSearchParams({volume:'100',item})),'',item);
+  // Without a page of its own the link starts where the volume does, in case the bookmark is missing.
+  assert.deepEqual(volumeStart(new URLSearchParams('volume=100&item=BH00568'),[],()=>{throw Error('Explicit links must not select a default');}),{volume:'100',page:2});
+});
+test('a volume bookmark is found by its exact catalog ID, in document order',async()=>{
+  const document={numPages:50,getPageIndex:async()=>29,
+    getDestination:async name=>{if(name==='broken')throw Error('Unreadable destination');return name==='named'?[{num:7,gen:0}]:null;},
+    getOutline:async()=>[
+      {title:'BH0056 A shorter ID',dest:[3]},
+      {title:'BH005680 A longer ID',dest:[4]},
+      {title:'BH00568 Bisharat (Glad-Tidings)',dest:'missing'},
+      {title:'BH00568 Bisharat',dest:'broken'},
+      {title:'Part two',dest:null,items:[{title:'BH00568\u00a0Bisharat',dest:[15]}]},
+      {title:'BH00568 once more',dest:[20]},
+      {title:'BH00003',dest:'named'},
+      {title:'Study guide to this volume',dest:[40]},
+    ]};
+  // Bookmarks whose destination cannot be read are passed over; a nested one counts.
+  assert.equal(await pdfBookmarkPage(document,'BH00568'),16);
+  assert.equal(await pdfBookmarkPage(document,'BH00003'),30);
+  assert.equal(await pdfBookmarkPage(document,'BH0056'),4);
+  for(const id of ['BH005','BH0056800','bh00568','',null])assert.equal(await pdfBookmarkPage(document,id),null);
+  assert.equal(await pdfBookmarkPage({numPages:5,getOutline:async()=>null},'BH00568'),null);
 });

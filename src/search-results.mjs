@@ -17,8 +17,16 @@ export function defaultResultMode(query,parallel=false){
 
 export const resultParagraphState=(state,id,reference)=>({...state,id,paragraph:String(reference.number),paragraphLanguage:reference.language,passage:'',subject:''});
 
-export function resultMetadataHtml(row){
-  return `<span>${escapeHtml(row.date||'Date not recorded')}</span>${row.volume?`<span>Vol. ${escapeHtml(row.volume)}</span>`:''}`;
+// Volume view opens a volume at the page of one text's bookmark (?item=).
+export const volumeItemHref=(volume,id)=>'./volume-view.html?'+new URLSearchParams({volume,item:id});
+
+// volumes is the published directory (volumes.json). The number of a volume
+// that is not published, or is not a number, stays plain text.
+export function resultMetadataHtml(row,volumes={}){
+  const number=String(row.volume??'').trim(),key=/^\d+$/.test(number)?String(Number(number)):'';
+  const label=`Vol. ${escapeHtml(row.volume)}`,id=escapeHtml(row.id??'');
+  const volume=key&&id&&Object.hasOwn(volumes,key)?`<a href="${escapeHtml(volumeItemHref(key,row.id))}" data-volume-item="${id}" title="Open ${id} in Volume view" aria-label="${label}: open ${id} in Volume view">${label}</a>`:label;
+  return `<span>${escapeHtml(row.date||'Date not recorded')}</span>${row.volume?`<span>${volume}</span>`:''}`;
 }
 
 export function groupedResultPassages(source,query,languages=['en','original'],known){
